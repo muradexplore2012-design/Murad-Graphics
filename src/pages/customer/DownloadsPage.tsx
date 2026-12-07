@@ -436,105 +436,115 @@ export const DownloadsPage: React.FC = () => {
 
       {/* ================= FILE DOWNLOAD / ZIP PASSWORD POPUP MODAL ================= */}
       {activeDownloadModal && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 relative space-y-5 animate-in zoom-in-95 duration-200">
-            {/* Close Button */}
-            <button
-              onClick={() => setActiveDownloadModal(null)}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+        <div
+          onClick={() => setActiveDownloadModal(null)}
+          className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[99999] flex items-center justify-center p-3 sm:p-4 bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-md w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl border border-slate-100 relative animate-in zoom-in-95 duration-200 my-auto"
+          >
+            {/* Fixed Top Header */}
+            <div className="px-5 pt-5 pb-3.5 border-b border-slate-100 relative text-center shrink-0 bg-white">
+              <button
+                type="button"
+                onClick={() => setActiveDownloadModal(null)}
+                aria-label="Close modal"
+                className="absolute top-3.5 right-3.5 p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
 
-            {/* Header Icon & Title */}
-            <div className="text-center space-y-2">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-600 shadow-xs">
-                <Check className="w-8 h-8" />
+              <div className="w-11 h-11 mx-auto mb-2 rounded-2xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-600 shadow-xs">
+                <Check className="w-6 h-6" />
               </div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
+              <h3 className="text-base sm:text-lg font-extrabold text-slate-900 px-6">
                 ডাউনলোড ও ফাইল এক্সেস
               </h3>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs text-slate-500 font-medium line-clamp-2 mt-0.5 px-4">
                 {activeDownloadModal.productName}
               </p>
             </div>
 
-            {/* ZIP Password Notice (If Product has Password) */}
-            {activeDownloadModal.zipPassword ? (
-              <div className="space-y-3 p-4 bg-purple-50/80 border border-purple-200/90 rounded-2xl">
-                <div className="flex items-start gap-2.5">
-                  <KeyRound className="w-5 h-5 text-purple-600 shrink-0 mt-0.5" />
-                  <p className="text-xs text-slate-700 leading-relaxed font-medium">
-                    ফাইলটি <strong className="text-purple-950 font-black">ZIP</strong> আকারে রয়েছে। ফাইলটি ডাউনলোড করার পর আনজিপ (Unzip/Extract) করতে নিচের <strong className="text-purple-950 font-black">পাসওয়ার্ডটি</strong> প্রয়োজন হবে:
-                  </p>
-                </div>
-
-                <div className="bg-white p-3 rounded-xl border border-purple-200 flex items-center justify-between shadow-2xs">
-                  <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Unzip Password</span>
-                    <span className="font-mono text-2xl font-black text-[#7a00ea] tracking-widest select-all">
-                      {activeDownloadModal.zipPassword}
-                    </span>
+            {/* Scrollable Body (ZIP Password + Instructions) */}
+            <div className="p-4 sm:p-5 overflow-y-auto overscroll-contain flex-1 min-h-0 space-y-4">
+              {/* ZIP Password Notice (If Product has Password) */}
+              {activeDownloadModal.zipPassword ? (
+                <div className="space-y-3 p-3.5 sm:p-4 bg-purple-50/80 border border-purple-200/90 rounded-2xl">
+                  <div className="flex items-start gap-2.5">
+                    <KeyRound className="w-5 h-5 text-purple-600 shrink-0 mt-0.5" />
+                    <p className="text-xs text-slate-700 leading-relaxed font-medium">
+                      ফাইলটি <strong className="text-purple-950 font-black">ZIP</strong> আকারে রয়েছে। ফাইলটি ডাউনলোড করার পর আনজিপ (Unzip/Extract) করতে নিচের <strong className="text-purple-950 font-black">পাসওয়ার্ডটি</strong> প্রয়োজন হবে:
+                    </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(activeDownloadModal.zipPassword || '');
-                      setCopiedId('modal_copied');
-                      setTimeout(() => setCopiedId(null), 2000);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold transition-all active:scale-95 shadow-xs cursor-pointer"
-                  >
-                    {copiedId === 'modal_copied' ? (
-                      <>
-                        <Check className="w-3.5 h-3.5" />
-                        <span>Copied!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>পাসওয়ার্ড কপি</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-600 text-center">
-                ফাইলটি আপনার ডিভাইসে ডাউনলোড হচ্ছে। কোনো সমস্যা হলে নিচের বাটন দিয়ে পুনরায় ডাউনলোড করতে পারেন।
-              </div>
-            )}
 
-            {/* How to Use / Instructions in DownloadsPage */}
-            <div className="p-4 bg-blue-50/80 border border-blue-200/90 rounded-2xl text-xs space-y-2 text-left">
-              <div className="flex items-center gap-2 font-bold text-blue-950">
-                <FileText className="w-4 h-4 text-blue-600 shrink-0" />
-                <span>কিভাবে কি করতে হবে / নির্দেশাবলী:</span>
-              </div>
-              
-              {activeDownloadModal.instructions ? (
-                <div className="text-slate-700 leading-relaxed font-medium whitespace-pre-line bg-white/70 p-3 rounded-xl border border-blue-100">
-                  {activeDownloadModal.instructions}
+                  <div className="bg-white p-3 rounded-xl border border-purple-200 flex items-center justify-between shadow-2xs">
+                    <div>
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Unzip Password</span>
+                      <span className="font-mono text-2xl font-black text-[#7a00ea] tracking-widest select-all">
+                        {activeDownloadModal.zipPassword}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(activeDownloadModal.zipPassword || '');
+                        setCopiedId('modal_copied');
+                        setTimeout(() => setCopiedId(null), 2000);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold transition-all active:scale-95 shadow-xs cursor-pointer"
+                    >
+                      {copiedId === 'modal_copied' ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Copied!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>পাসওয়ার্ড কপি</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               ) : (
-                <ol className="list-decimal list-inside space-y-1.5 text-slate-700 font-medium leading-relaxed">
-                  <li>ওপরের সবুজ বাটন থেকে ফাইলটি ডাউনলোড করুন।</li>
-                  {activeDownloadModal.zipPassword && (
-                    <li>ফাইলটি আনজিপ (Extract) করার সময় ওপরের পাসওয়ার্ডটি দিন।</li>
-                  )}
-                  {activeDownloadModal.productType === 'game' ? (
-                    <li>আনজিপ করার পর ভেতরের <strong className="font-mono text-blue-700">Setup.exe</strong> বা গেম ফাইলটি রান করুন।</li>
-                  ) : activeDownloadModal.productType === 'software' ? (
-                    <li>আনজিপ করার পর <strong className="font-mono text-blue-700">Setup / Installer</strong> ফাইলটি ওপেন করে ইন্সটল করুন।</li>
-                  ) : (
-                    <li>ফাইলটি আপনার ডিভাইসে ওপেন করে ব্যবহার করুন।</li>
-                  )}
-                </ol>
+                <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-600 text-center">
+                  ফাইলটি আপনার ডিভাইসে ডাউনলোড হচ্ছে। কোনো সমস্যা হলে নিচের বাটন দিয়ে পুনরায় ডাউনলোড করতে পারেন।
+                </div>
               )}
+
+              {/* How to Use / Instructions in DownloadsPage */}
+              <div className="p-3.5 sm:p-4 bg-blue-50/80 border border-blue-200/90 rounded-2xl text-xs space-y-2 text-left">
+                <div className="flex items-center gap-2 font-bold text-blue-950">
+                  <FileText className="w-4 h-4 text-blue-600 shrink-0" />
+                  <span>কিভাবে কি করতে হবে / নির্দেশাবলী:</span>
+                </div>
+                
+                {activeDownloadModal.instructions ? (
+                  <div className="text-slate-700 leading-relaxed font-medium whitespace-pre-line bg-white/70 p-3 rounded-xl border border-blue-100">
+                    {activeDownloadModal.instructions}
+                  </div>
+                ) : (
+                  <ol className="list-decimal list-inside space-y-1.5 text-slate-700 font-medium leading-relaxed">
+                    <li>নিচের সবুজ বাটন থেকে ফাইলটি ডাউনলোড করুন।</li>
+                    {activeDownloadModal.zipPassword && (
+                      <li>ফাইলটি আনজিপ (Extract) করার সময় ওপরের পাসওয়ার্ডটি দিন।</li>
+                    )}
+                    {activeDownloadModal.productType === 'game' ? (
+                      <li>আনজিপ করার পর ভেতরের <strong className="font-mono text-blue-700">Setup.exe</strong> বা গেম ফাইলটি রান করুন।</li>
+                    ) : activeDownloadModal.productType === 'software' ? (
+                      <li>আনজিপ করার পর <strong className="font-mono text-blue-700">Setup / Installer</strong> ফাইলটি ওপেন করে ইন্সটল করুন।</li>
+                    ) : (
+                      <li>ফাইলটি আপনার ডিভাইসে ওপেন করে ব্যবহার করুন।</li>
+                    )}
+                  </ol>
+                )}
+              </div>
             </div>
 
-            {/* Actions */}
-            <div className="space-y-2.5 pt-2">
+            {/* Fixed Bottom Actions */}
+            <div className="px-5 pt-3 pb-4 sm:pb-5 border-t border-slate-100 bg-slate-50/80 space-y-2 shrink-0">
               {activeDownloadModal.downloadUrl && (
                 <button
                   type="button"
@@ -548,7 +558,7 @@ export const DownloadsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveDownloadModal(null)}
-                className="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs transition-colors cursor-pointer"
+                className="w-full py-2.5 px-4 bg-slate-200/80 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs transition-colors cursor-pointer"
               >
                 ঠিক আছে, বন্ধ করুন
               </button>

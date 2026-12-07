@@ -747,8 +747,14 @@ export const ProductDetailPage: React.FC = () => {
 
       {/* ================= DOWNLOAD SUCCESS & ZIP PASSWORD MODAL ================= */}
       {showDownloadModal && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 relative space-y-4 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+        <div
+          onClick={() => setShowDownloadModal(false)}
+          className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[99999] flex items-center justify-center p-3 sm:p-4 bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl border border-slate-100 relative space-y-4 animate-in zoom-in-95 duration-200 max-h-[90dvh] overflow-y-auto overscroll-contain my-auto"
+          >
             {/* Close Button */}
             <button
               onClick={() => setShowDownloadModal(false)}
