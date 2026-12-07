@@ -49,6 +49,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   email: "muradrahman2026@gmail.com",
   address: "Dhaka, Bangladesh",
   whatsapp: "01566088159",
+  bkashNumber: "01777511464",
+  nagadNumber: "01713763011",
   currency: "BDT",
   timezone: "Asia/Dhaka",
   defaultLicensePolicy: "Vyrqonix থেকে ক্রয়কৃত বা ডাউনলোড করা সকল ডিজিটাল আইটেম আপনার ব্যক্তিগত এবং ক্লায়েন্ট প্রজেক্টের কাজের জন্য ব্যবহারযোগ্য। মূল এডিটেবল সোর্স ফাইল বা অ্যাক্সেস সরাসরি পুনরায় বিক্রি, অননুমোদিত শেয়ারিং বা অন্য কোথাও বিতরণ করা সম্পূর্ণ নিষিদ্ধ।",
@@ -60,7 +62,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     { question: "How do I download my purchased items?", answer: "Once your payment is verified or you click claim on a free item, navigate to your Account > Downloads to access your files at any time." },
     { question: "Can I use these designs for client projects?", answer: "Yes! Standard commercial use for client work is included. You may not re-distribute the raw editable files for sale." },
     { question: "What formats are provided?", answer: "Our products support AI, EPS, PSD, SVG, PNG, PDF, ZIP bundles, and software installers as specified on each product's page." },
-    { question: "How does payment verification work in Bangladesh?", answer: "We support bKash, Nagad, and Rocket mobile banking. Once you submit your order and transaction ID, the order is verified and download access is instantly granted." }
+    { question: "How does payment verification work in Bangladesh?", answer: "We support bKash and Nagad mobile banking. Once you submit your order and transaction ID, the order is verified and download access is instantly granted." }
   ],
   socialLinks: [
     { id: "1", name: "YouTube", url: "https://www.youtube.com/channel/UCDP9PD8OEpJkq63hMVNCYSg", icon: "youtube", isVisible: true, order: 1 },
@@ -171,6 +173,8 @@ export const getSiteSettings = async (forceFresh = false): Promise<SiteSettings>
     const cached = fastCacheGet<SiteSettings>('site_settings', 180_000);
     if (cached) {
       if (cached.siteName === 'Murad Graphics' || !cached.siteName) cached.siteName = 'Vyrqonix';
+      if (!cached.bkashNumber) cached.bkashNumber = DEFAULT_SITE_SETTINGS.bkashNumber;
+      if (!cached.nagadNumber) cached.nagadNumber = DEFAULT_SITE_SETTINGS.nagadNumber;
       if (!cached.defaultLicensePolicy || !cached.defaultLicensePolicy.includes('Vyrqonix থেকে')) {
         cached.defaultLicensePolicy = bengaliLicense;
       }
@@ -201,6 +205,8 @@ export const getSiteSettings = async (forceFresh = false): Promise<SiteSettings>
         if (!data.defaultRefundPolicy || !data.defaultRefundPolicy.includes('ডিজিটাল প্রোডাক্টের')) {
           data.defaultRefundPolicy = bengaliRefund;
         }
+        if (!data.bkashNumber) data.bkashNumber = DEFAULT_SITE_SETTINGS.bkashNumber;
+        if (!data.nagadNumber) data.nagadNumber = DEFAULT_SITE_SETTINGS.nagadNumber;
         fastCacheSet('site_settings', data);
         return data;
       }
@@ -242,6 +248,18 @@ export const getAuditLogs = async (limitCount = 20): Promise<AuditLog[]> => {
   } catch {
     return [];
   }
+};
+
+export const compareProductsWithPinned = (a: Product, b: Product): number => {
+  const aPinned = Boolean(a.isPinned);
+  const bPinned = Boolean(b.isPinned);
+  if (aPinned && !bPinned) return -1;
+  if (!aPinned && bPinned) return 1;
+  if (aPinned && bPinned) {
+    const pinDiff = new Date(b.pinnedAt || b.updatedAt || b.createdAt || 0).getTime() - new Date(a.pinnedAt || a.updatedAt || a.createdAt || 0).getTime();
+    if (pinDiff !== 0) return pinDiff;
+  }
+  return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
 };
 
 // ==================== PRODUCTS ====================
@@ -297,7 +315,7 @@ export const getProducts = async (options?: {
     }
 
     // Sort by createdAt descending
-    products.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+    products.sort(compareProductsWithPinned);
 
     if (options?.limitCount) {
       products = products.slice(0, options.limitCount);
@@ -314,7 +332,7 @@ export const getAllProductsAdmin = async (): Promise<Product[]> => {
   try {
     const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
     const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Product));
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Product)).sort(compareProductsWithPinned);
   } catch (err) {
     console.error("Error fetching admin products:", err);
     return [];
@@ -429,6 +447,7 @@ export const createProduct = async (productData: Omit<Product, "id" | "createdAt
     updatedAt: now
   });
   fastCacheInvalidate('active_products');
+  fastCacheInvalidate('home_products');
   return docRef.id;
 };
 
@@ -440,12 +459,14 @@ export const updateProduct = async (id: string, updates: Partial<Product>): Prom
     updatedAt: new Date().toISOString()
   });
   fastCacheInvalidate('active_products');
+  fastCacheInvalidate('home_products');
 };
 
 export const deleteProduct = async (id: string): Promise<void> => {
   const docRef = doc(db, "products", id);
   await deleteDoc(docRef);
   fastCacheInvalidate('active_products');
+  fastCacheInvalidate('home_products');
 };
 
 // ==================== CATEGORIES ====================

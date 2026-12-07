@@ -37,7 +37,7 @@ export const AdminOrdersPage: React.FC = () => {
   const [manualName, setManualName] = useState('');
   const [manualPhone, setManualPhone] = useState('');
   const [manualTotal, setManualTotal] = useState(0);
-  const [manualMethod, setManualMethod] = useState<'bKash' | 'Nagad' | 'Rocket' | 'manual'>('bKash');
+  const [manualMethod, setManualMethod] = useState<'bKash' | 'Nagad' | 'manual'>('bKash');
   const [manualTrx, setManualTrx] = useState('');
   const [manualStatus, setManualStatus] = useState<OrderPaymentStatus>('verified');
   const [submittingOrder, setSubmittingOrder] = useState(false);
@@ -432,7 +432,6 @@ export const AdminOrdersPage: React.FC = () => {
                   >
                     <option value="bKash">bKash</option>
                     <option value="Nagad">Nagad</option>
-                    <option value="Rocket">Rocket</option>
                     <option value="manual">Manual / Cash</option>
                   </select>
                 </div>

@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { TableSkeleton } from '../../components/ui/Skeletons';
 import { CategoryIcon } from '../../components/ui/CategoryIcon';
+import { getCategorySpecProfile } from '../../utils/categorySpecs';
 
 const ADMIN_CATEGORIES_CACHE_KEY = 'mg_admin_categories_cache_v1';
 
@@ -45,6 +46,9 @@ export const AdminCategoriesPage: React.FC = () => {
   const [description, setDescription] = useState('');
   const [order, setOrder] = useState(0);
   const [image, setImage] = useState('');
+  const [formatOptionsInput, setFormatOptionsInput] = useState('');
+  const [compatibilityOptionsInput, setCompatibilityOptionsInput] = useState('');
+  const [defaultCompatibility, setDefaultCompatibility] = useState('');
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -185,6 +189,9 @@ export const AdminCategoriesPage: React.FC = () => {
     setDescription('');
     setOrder(0);
     setImage('');
+    setFormatOptionsInput('');
+    setCompatibilityOptionsInput('');
+    setDefaultCompatibility('');
     setEditingId(null);
   };
 
@@ -193,14 +200,28 @@ export const AdminCategoriesPage: React.FC = () => {
     if (!name.trim() || !slug.trim()) return;
 
     try {
-      const categoryPayload = {
+      const parsedFormats = formatOptionsInput
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const parsedCompatOpts = compatibilityOptionsInput
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const categoryPayload: any = {
         name: name.trim(),
         slug: slug.trim(),
         description: description.trim(),
         order: Number(order) || 0,
-        image: image.trim() || undefined,
-        isActive: true
+        isActive: true,
+        formatOptions: parsedFormats,
+        compatibilityOptions: parsedCompatOpts,
+        defaultCompatibility: defaultCompatibility.trim()
       };
+      if (image.trim()) {
+        categoryPayload.image = image.trim();
+      }
 
       if (editingId) {
         await updateCategory(editingId, categoryPayload);
@@ -232,12 +253,23 @@ export const AdminCategoriesPage: React.FC = () => {
   };
 
   const handleEdit = (cat: Category) => {
+    const profile = getCategorySpecProfile(cat.name, cat.slug, cat);
     setEditingId(cat.id);
     setName(cat.name);
     setSlug(cat.slug);
     setDescription(cat.description || '');
     setOrder(cat.order || 0);
     setImage(cat.image || '');
+    setFormatOptionsInput(
+      (cat.formatOptions && cat.formatOptions.length > 0 ? cat.formatOptions : profile.formatOptions).join(', ')
+    );
+    setCompatibilityOptionsInput(
+      (cat.compatibilityOptions && cat.compatibilityOptions.length > 0
+        ? cat.compatibilityOptions
+        : profile.compatibilityOptions
+      ).join(', ')
+    );
+    setDefaultCompatibility(cat.defaultCompatibility || profile.defaultCompatibility);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -492,6 +524,71 @@ export const AdminCategoriesPage: React.FC = () => {
               />
             </div>
 
+            {/* Category-Specific Additional Information Presets */}
+            {(() => {
+              const autoProfile = getCategorySpecProfile(name, slug);
+              return (
+                <div className="p-4 bg-purple-50/60 rounded-2xl border border-purple-200/80 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
+                      <Layers className="w-3.5 h-3.5 text-purple-600" />
+                      <span>Additional Info Presets (ঐচ্ছিক)</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFormatOptionsInput(autoProfile.formatOptions.join(', '));
+                        setCompatibilityOptionsInput(autoProfile.compatibilityOptions.join(', '));
+                        setDefaultCompatibility(autoProfile.defaultCompatibility);
+                      }}
+                      className="text-[10px] font-bold text-purple-700 bg-white border border-purple-200 px-2 py-0.5 rounded-md hover:bg-purple-100/60 cursor-pointer"
+                    >
+                      Auto-Fill Defaults
+                    </button>
+                  </div>
+
+                  <div>
+                    <label className="font-semibold block mb-1 text-[11px] text-slate-700">
+                      File Format Options (comma separated)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder={autoProfile.formatOptions.join(', ')}
+                      value={formatOptionsInput}
+                      onChange={(e) => setFormatOptionsInput(e.target.value)}
+                      className="w-full bg-white border border-purple-200 rounded-xl p-2.5 text-[11px] text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-semibold block mb-1 text-[11px] text-slate-700">
+                      Default Compatibility
+                    </label>
+                    <input
+                      type="text"
+                      placeholder={autoProfile.defaultCompatibility}
+                      value={defaultCompatibility}
+                      onChange={(e) => setDefaultCompatibility(e.target.value)}
+                      className="w-full bg-white border border-purple-200 rounded-xl p-2.5 text-[11px] text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-semibold block mb-1 text-[11px] text-slate-700">
+                      Quick Compatibility Presets (comma separated)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder={autoProfile.compatibilityOptions.join(', ')}
+                      value={compatibilityOptionsInput}
+                      onChange={(e) => setCompatibilityOptionsInput(e.target.value)}
+                      className="w-full bg-white border border-purple-200 rounded-xl p-2.5 text-[11px] text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    />
+                  </div>
+                </div>
+              );
+            })()}
+
             <div className="flex gap-2 pt-2">
               {editingId && (
                 <button
@@ -543,7 +640,9 @@ export const AdminCategoriesPage: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {categories.map((c) => (
+                  {categories.map((c) => {
+                    const specProfile = getCategorySpecProfile(c.name, c.slug, c);
+                    return (
                     <tr key={c.id} className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-3 px-2">
                         <div className="w-10 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-blue-400 shadow-xs overflow-hidden">
@@ -552,11 +651,12 @@ export const AdminCategoriesPage: React.FC = () => {
                       </td>
                       <td className="py-3 px-2 font-bold text-slate-900">
                         {c.name}
-                        {c.description && (
-                          <span className="block text-[10px] font-normal text-slate-400 truncate max-w-[200px]">
-                            {c.description}
-                          </span>
-                        )}
+                        <span className="block text-[10px] font-medium text-purple-600 truncate max-w-[220px] mt-0.5">
+                          Formats: {specProfile.formatOptions.slice(0, 4).join(', ')}
+                        </span>
+                        <span className="block text-[10px] font-normal text-slate-400 truncate max-w-[220px]">
+                          {specProfile.defaultCompatibility}
+                        </span>
                       </td>
                       <td className="py-3 px-2 text-slate-500 font-mono text-[11px]">{c.slug}</td>
                       <td className="py-3 px-2 text-center font-semibold text-slate-700">{c.order ?? 0}</td>
@@ -579,7 +679,8 @@ export const AdminCategoriesPage: React.FC = () => {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

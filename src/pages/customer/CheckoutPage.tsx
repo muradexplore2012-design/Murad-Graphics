@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { 
   ShieldCheck, 
@@ -6,11 +6,13 @@ import {
   CheckCircle, 
   AlertCircle, 
   Lock,
-  ArrowRight
+  ArrowRight,
+  Copy,
+  Check
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
-import { createOrder } from '../../services/api';
+import { createOrder, getSiteSettings, DEFAULT_SITE_SETTINGS } from '../../services/api';
 import confetti from 'canvas-confetti';
 
 export const CheckoutPage: React.FC = () => {
@@ -24,7 +26,41 @@ export const CheckoutPage: React.FC = () => {
 
   const [customerName, setCustomerName] = useState(user?.displayName || '');
   const [customerPhone, setCustomerPhone] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'bKash' | 'Nagad' | 'Rocket'>('bKash');
+  const [paymentMethod, setPaymentMethod] = useState<'bKash' | 'Nagad'>('bKash');
+  const [paymentNumbers, setPaymentNumbers] = useState({
+    bKash: DEFAULT_SITE_SETTINGS.bkashNumber || '01777511464',
+    Nagad: DEFAULT_SITE_SETTINGS.nagadNumber || '01713763011',
+  });
+  const [copiedNumber, setCopiedNumber] = useState(false);
+
+  useEffect(() => {
+    const applySettings = (s: { bkashNumber?: string; nagadNumber?: string }) => {
+      setPaymentNumbers({
+        bKash: s.bkashNumber?.trim() || '01777511464',
+        Nagad: s.nagadNumber?.trim() || '01713763011',
+      });
+    };
+
+    getSiteSettings().then(applySettings).catch(() => {});
+    getSiteSettings(true).then(applySettings).catch(() => {});
+
+    const handleLiveUpdate = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail) applySettings(detail);
+    };
+    window.addEventListener('mg_site_settings_updated', handleLiveUpdate);
+    return () => window.removeEventListener('mg_site_settings_updated', handleLiveUpdate);
+  }, []);
+
+  const activePaymentNumber = paymentNumbers[paymentMethod];
+
+  const handleCopyNumber = async () => {
+    try {
+      await navigator.clipboard.writeText(activePaymentNumber);
+      setCopiedNumber(true);
+      setTimeout(() => setCopiedNumber(false), 1800);
+    } catch {}
+  };
   const [transactionId, setTransactionId] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -184,8 +220,8 @@ export const CheckoutPage: React.FC = () => {
                   2. Select Payment Method (BDT ৳)
                 </h2>
 
-                <div className="grid grid-cols-3 gap-3">
-                  {(['bKash', 'Nagad', 'Rocket'] as const).map((method) => (
+                <div className="grid grid-cols-2 gap-3">
+                  {(['bKash', 'Nagad'] as const).map((method) => (
                     <button
                       type="button"
                       key={method}
@@ -203,11 +239,21 @@ export const CheckoutPage: React.FC = () => {
 
                 {/* Bangladesh Mobile Payment Instructions */}
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
-                  <div className="flex items-center justify-between text-slate-800 font-bold">
+                  <div className="flex items-center justify-between text-slate-800 font-bold gap-2">
                     <span>Send Money ({paymentMethod} Personal):</span>
-                    <span className="font-mono text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                      01566088159
-                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyNumber}
+                      title="Copy number"
+                      className="inline-flex items-center gap-1.5 font-mono text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded border border-blue-200 transition-colors cursor-pointer"
+                    >
+                      <span>{activePaymentNumber}</span>
+                      {copiedNumber ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5 text-blue-500" />
+                      )}
+                    </button>
                   </div>
                   <ol className="list-decimal list-inside space-y-1 text-slate-600">
                     <li>Go to your {paymentMethod} App or dial USSD.</li>

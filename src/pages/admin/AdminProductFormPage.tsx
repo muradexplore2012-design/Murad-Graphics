@@ -8,7 +8,7 @@ import {
   uploadImageWithFallback,
   recordAuditLog 
 } from '../../services/api';
-import { Product, Category, ProductType, DeliveryMethod } from '../../types';
+import { Product, Category, ProductType, DeliveryMethod, ProductVersionOption } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
 import { 
   ArrowLeft, 
@@ -23,8 +23,15 @@ import {
   ShieldCheck,
   Tag,
   ImagePlus,
-  FileText
+  FileText,
+  Layers,
+  Wand2
 } from 'lucide-react';
+import {
+  getCategorySpecProfile,
+  deriveCompatibilityFromFormats,
+  getProductDisplaySpecs
+} from '../../utils/categorySpecs';
 
 const DEFAULT_FORMATS = [
   'AI',
@@ -74,6 +81,8 @@ export const AdminProductFormPage: React.FC = () => {
   // Delivery
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('google_drive');
   const [googleDriveUrl, setGoogleDriveUrl] = useState('');
+  const [hasMultipleVersions, setHasMultipleVersions] = useState(false);
+  const [versions, setVersions] = useState<ProductVersionOption[]>([]);
   const [directDownloadUrl, setDirectDownloadUrl] = useState('');
   const [directFileName, setDirectFileName] = useState('');
   const [directFileSize, setDirectFileSize] = useState<number>(0);
@@ -86,12 +95,26 @@ export const AdminProductFormPage: React.FC = () => {
   const [selectedFormats, setSelectedFormats] = useState<string[]>([]);
   const [customFormatInput, setCustomFormatInput] = useState('');
   const [fileSizeText, setFileSizeText] = useState('');
+  const [version, setVersion] = useState('');
   const [compatibility, setCompatibility] = useState('');
+  const [isCompatibilityManual, setIsCompatibilityManual] = useState(false);
   const [bundleContents, setBundleContents] = useState('');
   const [licenseTerms, setLicenseTerms] = useState('');
   const [tagsInput, setTagsInput] = useState('');
   const [isFeatured, setIsFeatured] = useState(false);
+  const [isPinned, setIsPinned] = useState(false);
+  const [pinnedAt, setPinnedAt] = useState('');
   const [isActive, setIsActive] = useState(true);
+
+  const selectedCategoryObj = categories.find(c => c.id === categoryId) || null;
+  const categoryProfile = getCategorySpecProfile(
+    selectedCategoryObj?.name,
+    selectedCategoryObj?.slug,
+    selectedCategoryObj
+  );
+  const categoryFormatOptions = Array.from(
+    new Set([...categoryProfile.formatOptions, ...selectedFormats])
+  );
 
   useEffect(() => {
     getCategories(false).then(setCategories);
@@ -116,6 +139,8 @@ export const AdminProductFormPage: React.FC = () => {
           setPhotos(allInitialPhotos);
           setDeliveryMethod(prod.deliveryMethod === 'direct_upload' ? 'direct_upload' : 'google_drive');
           setGoogleDriveUrl(prod.googleDriveUrl || '');
+          setHasMultipleVersions(Boolean(prod.productType === 'software' && prod.hasMultipleVersions && prod.versions?.length));
+          setVersions(prod.versions && prod.versions.length > 0 ? prod.versions : []);
           setZipPassword(prod.zipPassword || '');
           setCustomButtonText(prod.customButtonText || '');
           setDownloadInstructions(prod.downloadInstructions || '');
@@ -130,11 +155,15 @@ export const AdminProductFormPage: React.FC = () => {
             });
           }
           setFileSizeText(prod.fileSizeText || '');
+          setVersion(prod.version || '');
           setCompatibility(prod.compatibility || '');
+          setIsCompatibilityManual(Boolean(prod.compatibility && prod.compatibility.trim()));
           setBundleContents(prod.bundleContents || '');
           setLicenseTerms(prod.licenseTerms || '');
           setTagsInput((prod.tags || []).join(', '));
           setIsFeatured(prod.isFeatured);
+          setIsPinned(Boolean(prod.isPinned));
+          setPinnedAt(prod.pinnedAt || '');
           setIsActive(prod.isActive);
 
           if (prod.fileMetadata) {
@@ -224,11 +253,31 @@ export const AdminProductFormPage: React.FC = () => {
     setDirectPhotoUrl('');
   };
 
+  const handleCategoryChange = (nextCategoryId: string) => {
+    setCategoryId(nextCategoryId);
+    const nextCat = categories.find(c => c.id === nextCategoryId) || null;
+    const nextProfile = getCategorySpecProfile(nextCat?.name, nextCat?.slug, nextCat);
+    setProductType(nextProfile.defaultProductType);
+
+    if (!isEditing) {
+      setSelectedFormats([]);
+      setCompatibility('');
+      setIsCompatibilityManual(false);
+    } else if (!isCompatibilityManual && selectedFormats.length > 0) {
+      setCompatibility(deriveCompatibilityFromFormats(selectedFormats, nextProfile));
+    }
+  };
+
   const toggleFormat = (fmt: string) => {
-    if (selectedFormats.includes(fmt)) {
-      setSelectedFormats(selectedFormats.filter(f => f !== fmt));
-    } else {
-      setSelectedFormats([...selectedFormats, fmt]);
+    const nextFormats = selectedFormats.includes(fmt)
+      ? selectedFormats.filter(f => f !== fmt)
+      : [...selectedFormats, fmt];
+
+    setSelectedFormats(nextFormats);
+    if (!isCompatibilityManual) {
+      setCompatibility(
+        nextFormats.length > 0 ? deriveCompatibilityFromFormats(nextFormats, categoryProfile) : ''
+      );
     }
   };
 
@@ -238,10 +287,59 @@ export const AdminProductFormPage: React.FC = () => {
     if (!availableFormats.includes(trimmed)) {
       setAvailableFormats(prev => [...prev, trimmed]);
     }
-    if (!selectedFormats.includes(trimmed)) {
-      setSelectedFormats(prev => [...prev, trimmed]);
+    const nextFormats = selectedFormats.includes(trimmed)
+      ? selectedFormats
+      : [...selectedFormats, trimmed];
+    setSelectedFormats(nextFormats);
+    if (!isCompatibilityManual) {
+      setCompatibility(deriveCompatibilityFromFormats(nextFormats, categoryProfile));
     }
     setCustomFormatInput('');
+  };
+
+  const handleAutoDetectCompatibility = () => {
+    const detected =
+      selectedFormats.length > 0
+        ? deriveCompatibilityFromFormats(selectedFormats, categoryProfile)
+        : categoryProfile.defaultCompatibility;
+    setCompatibility(detected);
+    setIsCompatibilityManual(false);
+  };
+
+  const createVersionRow = (label = '', downloadUrl = ''): ProductVersionOption => ({
+    id: `ver_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    label,
+    downloadUrl,
+    fileSize: ''
+  });
+
+  const handleToggleMultiVersion = () => {
+    const next = !hasMultipleVersions;
+    setHasMultipleVersions(next);
+    if (next && versions.length === 0) {
+      setVersions([
+        createVersionRow('2024', googleDriveUrl.trim()),
+        createVersionRow('2025', ''),
+        createVersionRow('2026', '')
+      ]);
+    }
+  };
+
+  const handleAddVersionPreset = (presetLabel: string) => {
+    setVersions(prev => {
+      if (prev.some(v => v.label.trim().toLowerCase() === presetLabel.toLowerCase())) {
+        return prev;
+      }
+      return [...prev, createVersionRow(presetLabel)];
+    });
+  };
+
+  const handleUpdateVersion = (index: number, field: keyof ProductVersionOption, value: string) => {
+    setVersions(prev => prev.map((v, i) => (i === index ? { ...v, [field]: value } : v)));
+  };
+
+  const handleRemoveVersion = (index: number) => {
+    setVersions(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -256,7 +354,28 @@ export const AdminProductFormPage: React.FC = () => {
       return;
     }
 
-    if (deliveryMethod === 'google_drive' && !googleDriveUrl) {
+    const isMultiVersionSoftware = productType === 'software' && hasMultipleVersions;
+    const cleanedVersions = isMultiVersionSoftware
+      ? versions
+          .map(v => ({
+            id: v.id || `ver_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            label: v.label.trim(),
+            downloadUrl: v.downloadUrl.trim(),
+            ...(v.fileSize?.trim() ? { fileSize: v.fileSize.trim() } : {})
+          }))
+          .filter(v => v.label || v.downloadUrl)
+      : [];
+
+    if (isMultiVersionSoftware) {
+      if (cleanedVersions.length === 0) {
+        alert("মাল্টিপল ভার্সন মোডে কমপক্ষে ১টি ভার্সন (যেমন: 2024) এবং তার Google Drive লিংক দিন।");
+        return;
+      }
+      if (cleanedVersions.some(v => !v.label || !v.downloadUrl)) {
+        alert("প্রতিটি ভার্সনের জন্য ভার্সন নাম (যেমন: 2024) এবং Google Drive লিংক দুটিই দিন।");
+        return;
+      }
+    } else if (deliveryMethod === 'google_drive' && !googleDriveUrl.trim()) {
       alert("Please enter the Google Drive URL when Google Drive delivery is chosen.");
       return;
     }
@@ -265,6 +384,9 @@ export const AdminProductFormPage: React.FC = () => {
     try {
       const selectedCategoryObj = categories.find(c => c.id === categoryId);
       const tagsArray = tagsInput.split(',').map(t => t.trim()).filter(Boolean);
+      const primaryDriveUrl = isMultiVersionSoftware
+        ? cleanedVersions[0].downloadUrl
+        : googleDriveUrl.trim();
 
       const productPayload = {
         name,
@@ -282,7 +404,9 @@ export const AdminProductFormPage: React.FC = () => {
         thumbnail: photos[0] || thumbnail || '',
         previews: photos.length > 1 ? photos.slice(1) : (photos.length === 1 ? [] : previews),
         deliveryMethod,
-        googleDriveUrl: googleDriveUrl.trim(),
+        googleDriveUrl: primaryDriveUrl,
+        hasMultipleVersions: isMultiVersionSoftware,
+        versions: cleanedVersions,
         zipPassword: zipPassword.trim() || '',
         customButtonText: customButtonText.trim() || '',
         downloadInstructions: downloadInstructions.trim() || '',
@@ -297,12 +421,15 @@ export const AdminProductFormPage: React.FC = () => {
           }
         } : {}),
         formats: selectedFormats,
-        fileSizeText,
-        compatibility,
+        fileSizeText: fileSizeText.trim(),
+        version: version.trim(),
+        compatibility: compatibility.trim(),
         bundleContents,
         licenseTerms,
         tags: tagsArray,
         isFeatured,
+        isPinned,
+        pinnedAt: isPinned ? (pinnedAt || new Date().toISOString()) : '',
         isActive
       };
 
@@ -394,7 +521,7 @@ export const AdminProductFormPage: React.FC = () => {
               <select
                 required
                 value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
+                onChange={(e) => handleCategoryChange(e.target.value)}
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
               >
                 <option value="">Select Category</option>
@@ -456,10 +583,253 @@ export const AdminProductFormPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Category-Wise Additional Information */}
+        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                <Layers className="w-4 h-4 text-purple-600" />
+                <span>2. Additional Information (Category Wise)</span>
+              </h2>
+              <p className="text-slate-500 text-xs mt-0.5">
+                {categoryProfile.helperHint}
+              </p>
+            </div>
+            <span className="text-[11px] bg-purple-50 text-purple-700 border border-purple-200 font-bold px-3 py-1 rounded-full self-start sm:self-auto">
+              {selectedCategoryObj ? selectedCategoryObj.name : 'Select Category Above'}
+            </span>
+          </div>
+
+          {/* File Formats Selector (Category-Specific Options) */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/90 border border-slate-200/90 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <label className="font-bold text-slate-800 text-xs">
+                File Formats ({selectedCategoryObj?.name || 'Category'} অনুযায়ী ফরম্যাট সিলেক্ট করুন)
+              </label>
+              {selectedFormats.length === 0 ? (
+                <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md self-start sm:self-auto">
+                  কোনো ফরম্যাট সিলেক্ট না করলে ক্যাটাগরির ডিফল্ট দেখাবে
+                </span>
+              ) : (
+                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md self-start sm:self-auto">
+                  Selected: {selectedFormats.join(', ')}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {categoryFormatOptions.map((fmt) => {
+                const isSelected = selectedFormats.includes(fmt);
+                return (
+                  <button
+                    key={fmt}
+                    type="button"
+                    onClick={() => toggleFormat(fmt)}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
+                      isSelected
+                        ? 'bg-[#7a00ea] text-white border-[#7a00ea] shadow-sm ring-2 ring-purple-600/20'
+                        : 'bg-white text-slate-700 border-slate-200 hover:border-purple-300 hover:bg-purple-50/40'
+                    }`}
+                  >
+                    {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                    <span>{fmt}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Add Custom Format */}
+            <div className="flex items-center gap-2 pt-1 max-w-sm">
+              <input
+                type="text"
+                placeholder="অন্য কোনো ফরম্যাট যোগ করুন (যেমন: SVG, MP4)"
+                value={customFormatInput}
+                onChange={(e) => setCustomFormatInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddCustomFormat();
+                  }
+                }}
+                className="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+              <button
+                type="button"
+                onClick={handleAddCustomFormat}
+                disabled={!customFormatInput.trim()}
+                className="px-3 py-2 bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-800 rounded-xl text-xs font-bold transition-colors cursor-pointer shrink-0 flex items-center gap-1"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Compatibility (Auto-matched from Format or selectable presets) */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-blue-50/50 border border-blue-200/80 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label className="font-bold text-slate-800 text-xs">
+                {categoryProfile.compatibilityLabel} (কোন সফটওয়্যার বা ডিভাইসে কাজ করবে)
+              </label>
+              <button
+                type="button"
+                onClick={handleAutoDetectCompatibility}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-blue-200 hover:bg-blue-100/60 text-blue-700 font-bold text-[11px] transition-colors cursor-pointer self-start sm:self-auto"
+              >
+                <Wand2 className="w-3.5 h-3.5" />
+                <span>Auto-Detect from Format</span>
+              </button>
+            </div>
+
+            <input
+              type="text"
+              placeholder={categoryProfile.defaultCompatibility}
+              value={compatibility}
+              onChange={(e) => {
+                setCompatibility(e.target.value);
+                setIsCompatibilityManual(true);
+              }}
+              className="w-full bg-white border border-blue-200 rounded-xl p-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 font-semibold text-xs"
+            />
+
+            {/* Category-Specific Compatibility Presets */}
+            <div className="space-y-1.5">
+              <span className="text-[11px] text-slate-500 font-medium block">
+                {selectedCategoryObj?.name || 'Category'} অনুযায়ী দ্রুত সিলেক্ট করুন:
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {categoryProfile.compatibilityOptions.map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => {
+                      setCompatibility(opt);
+                      setIsCompatibilityManual(true);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer border ${
+                      compatibility === opt
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
+                        : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300 hover:bg-blue-50/60'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Optional File Size & Version */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="font-semibold block mb-1 text-slate-800">
+                File Size (ঐচ্ছিক / Optional)
+              </label>
+              <input
+                type="text"
+                placeholder={categoryProfile.fileSizePlaceholder}
+                value={fileSizeText}
+                onChange={(e) => setFileSizeText(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+              />
+            </div>
+
+            <div>
+              <label className="font-semibold block mb-1 text-slate-800">
+                {categoryProfile.versionLabel} (ঐচ্ছিক / Optional)
+              </label>
+              <input
+                type="text"
+                placeholder={categoryProfile.versionPlaceholder}
+                value={version}
+                onChange={(e) => setVersion(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+              />
+            </div>
+          </div>
+
+          {/* Live Preview of Additional Information Table */}
+          {(() => {
+            const previewProduct: Product = {
+              id: 'preview',
+              name: name || 'Preview Product',
+              slug: slug || 'preview',
+              shortDescription,
+              description,
+              categoryId,
+              categoryName: selectedCategoryObj?.name || 'Category',
+              productType,
+              isFree,
+              price,
+              thumbnail: '',
+              previews: [],
+              deliveryMethod,
+              formats: selectedFormats,
+              compatibility,
+              fileSizeText,
+              version,
+              tags: [],
+              isFeatured,
+        isPinned,
+        pinnedAt: isPinned ? (pinnedAt || new Date().toISOString()) : '',
+              isActive,
+              downloadCount: 0,
+              purchaseCount: 0,
+              createdAt: '',
+              updatedAt: ''
+            };
+            const previewSpecs = getProductDisplaySpecs(previewProduct, selectedCategoryObj);
+            return (
+              <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+                <div className="px-4 py-2 bg-slate-100/80 border-b border-slate-200 flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                    Live Preview — Additional Information Tab
+                  </span>
+                  <span className="text-[10px] text-slate-500">
+                    প্রোডাক্ট পেজে এভাবে দেখাবে
+                  </span>
+                </div>
+                <table className="w-full text-left text-xs">
+                  <tbody className="divide-y divide-slate-100">
+                    <tr className="bg-slate-50/60">
+                      <td className="py-2.5 px-4 font-bold text-slate-700 w-1/3">Category</td>
+                      <td className="py-2.5 px-4 text-slate-700">{selectedCategoryObj?.name || 'Not selected'}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-4 font-bold text-slate-700">File Formats</td>
+                      <td className="py-2.5 px-4 text-slate-700 font-medium">{previewSpecs.formatsText}</td>
+                    </tr>
+                    <tr className="bg-slate-50/60">
+                      <td className="py-2.5 px-4 font-bold text-slate-700">{previewSpecs.compatibilityLabel}</td>
+                      <td className="py-2.5 px-4 text-slate-700 font-medium">{previewSpecs.compatibilityText}</td>
+                    </tr>
+                    {fileSizeText.trim() && (
+                      <tr>
+                        <td className="py-2.5 px-4 font-bold text-slate-700">File Size</td>
+                        <td className="py-2.5 px-4 text-slate-700">{fileSizeText.trim()}</td>
+                      </tr>
+                    )}
+                    {version.trim() && (
+                      <tr className="bg-slate-50/60">
+                        <td className="py-2.5 px-4 font-bold text-slate-700">{previewSpecs.versionLabel}</td>
+                        <td className="py-2.5 px-4 text-slate-700">{version.trim()}</td>
+                      </tr>
+                    )}
+                    <tr>
+                      <td className="py-2.5 px-4 font-bold text-slate-700">Delivery Method</td>
+                      <td className="py-2.5 px-4 text-slate-700">{previewSpecs.deliveryText}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            );
+          })()}
+        </div>
+
         {/* Pricing Options */}
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-4">
           <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100">
-            2. Pricing (Free or Paid)
+            3. Pricing (Free or Paid)
           </h2>
 
           <div className="flex gap-4">
@@ -609,7 +979,7 @@ export const AdminProductFormPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
             <div>
               <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                3. Digital Delivery Method & Download Settings
+                4. Digital Delivery Method & Download Settings
               </h2>
               <p className="text-slate-500 text-xs mt-0.5">
                 Google Drive লিংক এবং কাস্টমার কী ধরনের আইটেম (Game, Software নাকি Graphic Resource) ডাউনলোড করবে তা নির্ধারণ করুন।
@@ -710,24 +1080,182 @@ export const AdminProductFormPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Google Drive Link Box */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-cyan-50/70 border border-cyan-200/90 space-y-3">
-            <div className="flex items-center gap-2 font-bold text-xs text-cyan-900">
-              <ExternalLink className="w-4 h-4 text-cyan-600" />
-              <span>Google Drive Shareable Link *</span>
+          {/* Multi-Version Software Switch (ONLY for Software products, e.g. Adobe 2024–2026) */}
+          {productType === 'software' && (
+            <div
+              onClick={handleToggleMultiVersion}
+              className={`flex items-start sm:items-center gap-3.5 p-4 rounded-2xl border-2 transition-all cursor-pointer select-none ${
+                hasMultipleVersions
+                  ? 'border-blue-500 bg-blue-50/90 shadow-sm ring-2 ring-blue-500/20'
+                  : 'border-slate-200 bg-slate-50/70 hover:bg-slate-100/70'
+              }`}
+            >
+              <div
+                className={`w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all mt-0.5 sm:mt-0 ${
+                  hasMultipleVersions
+                    ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
+                    : 'border-slate-300 bg-white'
+                }`}
+              >
+                {hasMultipleVersions && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className={`font-bold text-xs sm:text-sm ${hasMultipleVersions ? 'text-blue-950' : 'text-slate-800'}`}>
+                    Multi-Version Mode (যেমন: Adobe 2024, 2025, 2026)
+                  </span>
+                  {hasMultipleVersions ? (
+                    <span className="px-2.5 py-0.5 rounded-md text-[10px] bg-blue-600 text-white font-extrabold uppercase tracking-wider shadow-xs">
+                      ACTIVE
+                    </span>
+                  ) : (
+                    <span className="px-2.5 py-0.5 rounded-md text-[10px] bg-slate-200 text-slate-600 font-bold uppercase tracking-wider">
+                      SINGLE LINK
+                    </span>
+                  )}
+                </div>
+                <p className={`text-[11px] font-normal mt-1 leading-relaxed ${hasMultipleVersions ? 'text-blue-800' : 'text-slate-500'}`}>
+                  একটি সফটওয়্যারের একাধিক ভার্সন (যেমন: 2024, 2025, 2026) আলাদা Google Drive লিংকসহ যোগ করতে চাইলে এটি অন করুন। কাস্টমার ট্যাব/ড্রপডাউন থেকে ভার্সন বেছে ডাউনলোড করবে।
+                </p>
+              </div>
             </div>
-            <input
-              type="url"
-              required
-              placeholder="https://drive.google.com/file/d/..."
-              value={googleDriveUrl}
-              onChange={(e) => setGoogleDriveUrl(e.target.value)}
-              className="w-full bg-white border border-slate-200 rounded-xl p-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono text-xs"
-            />
-            <p className="text-[11px] text-slate-500 leading-relaxed">
-              Google Drive-এ ফাইল (গেম, সফটওয়্যার, অথবা জিপ ফাইল) আপলোড করে "Anyone with the link can view" পারমিশন দিয়ে শেয়ার লিংকটি এখানে দিন। কাস্টমার অর্ডার কনফার্ম হলে এই সুরক্ষিত লিংক থেকে ফাইল ডাউনলোড করতে পারবেন।
-            </p>
-          </div>
+          )}
+
+          {/* Google Drive Link Box (Single Link OR Multi-Version Software Links) */}
+          {productType === 'software' && hasMultipleVersions ? (
+            <div className="p-4 sm:p-5 rounded-2xl bg-cyan-50/70 border border-cyan-200/90 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2 font-bold text-xs text-cyan-900">
+                  <Layers className="w-4 h-4 text-cyan-600" />
+                  <span>প্রতিটি ভার্সনের Google Drive লিংক দিন (2024 – 2026+) *</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setVersions(prev => [...prev, createVersionRow()])}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[11px] font-bold shadow-xs transition-all active:scale-95 cursor-pointer self-start sm:self-auto"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>নতুন ভার্সন যোগ করুন</span>
+                </button>
+              </div>
+
+              {/* Quick Version Preset Pills */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] text-slate-500 font-medium mr-1">দ্রুত যোগ করুন:</span>
+                {['2022', '2023', '2024', '2025', '2026'].map((yr) => {
+                  const exists = versions.some(v => v.label.trim().toLowerCase() === yr.toLowerCase());
+                  return (
+                    <button
+                      key={yr}
+                      type="button"
+                      onClick={() => handleAddVersionPreset(yr)}
+                      disabled={exists}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all ${
+                        exists
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 cursor-default'
+                          : 'bg-white text-slate-700 border-slate-200 hover:border-blue-400 hover:bg-blue-50 cursor-pointer'
+                      }`}
+                    >
+                      {exists ? `✓ ${yr}` : `+ ${yr}`}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Version Rows */}
+              <div className="space-y-3">
+                {versions.map((ver, index) => (
+                  <div
+                    key={ver.id}
+                    className="p-3.5 bg-white rounded-2xl border border-cyan-200/80 shadow-2xs space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-extrabold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100">
+                        Version #{index + 1}
+                      </span>
+                      {versions.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveVersion(index)}
+                          className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                          title="এই ভার্সনটি মুছুন"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>মুছুন</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                      <div className="sm:col-span-4">
+                        <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                          ভার্সন নাম * (যেমন: 2024)
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. 2024 বা CC 2025"
+                          value={ver.label}
+                          onChange={(e) => handleUpdateVersion(index, 'label', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white font-bold text-xs"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-3">
+                        <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                          সাইজ (ঐচ্ছিক)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. 2.4 GB"
+                          value={ver.fileSize || ''}
+                          onChange={(e) => handleUpdateVersion(index, 'fileSize', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white text-xs"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-5">
+                        <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                          Google Drive লিংক *
+                        </label>
+                        <input
+                          type="url"
+                          required
+                          placeholder="https://drive.google.com/..."
+                          value={ver.downloadUrl}
+                          onChange={(e) => handleUpdateVersion(index, 'downloadUrl', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:bg-white font-mono text-xs"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <p className="text-[11px] text-slate-600 leading-relaxed">
+                💡 কাস্টমার প্রোডাক্ট পেইজ ও Vyrqonix Library-তে ট্যাব থেকে নিজের পছন্দের ভার্সন (যেমন: 2024 / 2025 / 2026) সিলেক্ট করে সেই ভার্সনের ফাইলটি ডাউনলোড করতে পারবে। নিচের কমন ZIP পাসওয়ার্ডটি সব ভার্সনেই কাজ করবে।
+              </p>
+            </div>
+          ) : (
+            <div className="p-4 sm:p-5 rounded-2xl bg-cyan-50/70 border border-cyan-200/90 space-y-3">
+              <div className="flex items-center gap-2 font-bold text-xs text-cyan-900">
+                <ExternalLink className="w-4 h-4 text-cyan-600" />
+                <span>Google Drive Shareable Link *</span>
+              </div>
+              <input
+                type="url"
+                required
+                placeholder="https://drive.google.com/file/d/..."
+                value={googleDriveUrl}
+                onChange={(e) => setGoogleDriveUrl(e.target.value)}
+                className="w-full bg-white border border-slate-200 rounded-xl p-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono text-xs"
+              />
+              <p className="text-[11px] text-slate-500 leading-relaxed">
+                Google Drive-এ ফাইল (গেম, সফটওয়্যার, অথবা জিপ ফাইল) আপলোড করে "Anyone with the link can view" পারমিশন দিয়ে শেয়ার লিংকটি এখানে দিন। কাস্টমার অর্ডার কনফার্ম হলে এই সুরক্ষিত লিংক থেকে ফাইল ডাউনলোড করতে পারবেন।
+              </p>
+            </div>
+          )}
 
           {/* Custom Download Button Label Box (Addressing user request & circled screenshot) */}
           <div className="p-4 sm:p-5 rounded-2xl bg-purple-50/50 border border-purple-200/80 space-y-3">
@@ -892,7 +1420,7 @@ export const AdminProductFormPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
               <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                4. Preview Images & Photos
+                5. Preview Images & Photos
               </h2>
               <p className="text-slate-500 text-xs mt-0.5">
                 প্রোডাক্ট ছবির সাইজ 1080×1080 (1:1 স্কয়ার রেশিও) ব্যবহার করুন। ১ম ছবিটি মেইন থাম্বনেইল হিসেবে সেট হবে।
@@ -1053,7 +1581,7 @@ export const AdminProductFormPage: React.FC = () => {
         {/* Search Tags & Visibility */}
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-4">
           <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100">
-            5. Search Tags & Visibility
+            6. Search Tags & Visibility
           </h2>
 
           <div className="space-y-4">
@@ -1079,6 +1607,16 @@ export const AdminProductFormPage: React.FC = () => {
                 className="rounded text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer"
               />
               <span className="font-bold text-slate-800">Feature on Homepage</span>
+            </label>
+
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isPinned}
+                onChange={(e) => setIsPinned(e.target.checked)}
+                className="rounded text-amber-600 focus:ring-amber-500 w-4 h-4 cursor-pointer"
+              />
+              <span className="font-bold text-amber-700">Pin to Top (সবার উপরে রাখুন)</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer">

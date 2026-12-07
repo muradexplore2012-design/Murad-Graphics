@@ -13,6 +13,13 @@ export type ProductType =
 
 export type DeliveryMethod = 'direct_upload' | 'google_drive' | 'subscription_access';
 
+export interface ProductVersionOption {
+  id: string;
+  label: string; // e.g. "2024", "2025", "2026"
+  downloadUrl: string; // Google Drive link for this version
+  fileSize?: string; // Optional size e.g. "2.4 GB"
+}
+
 export interface ProductFileMetadata {
   name: string;
   size: number; // bytes
@@ -49,6 +56,8 @@ export interface Product {
   deliveryMethod: DeliveryMethod;
   fileMetadata?: ProductFileMetadata;
   googleDriveUrl?: string; // only if deliveryMethod is google_drive
+  hasMultipleVersions?: boolean; // only for software with multiple versions (e.g. Adobe 2024-2026)
+  versions?: ProductVersionOption[];
   zipPassword?: string; // Optional password to extract/unzip the file (e.g. 4-digit code)
   customButtonText?: string; // e.g. 'Download Free Game', 'Download Software'
   downloadInstructions?: string; // Guidelines on how to use / extract / install the product
@@ -66,6 +75,8 @@ export interface Product {
   // Metadata & Status
   tags: string[];
   isFeatured: boolean;
+  isPinned?: boolean;
+  pinnedAt?: string;
   isNewArrival?: boolean;
   isActive: boolean;
   
@@ -90,6 +101,10 @@ export interface Category {
   icon?: string;
   isActive: boolean;
   order: number;
+  formatOptions?: string[];
+  compatibilityOptions?: string[];
+  defaultFormats?: string[];
+  defaultCompatibility?: string;
   createdAt: string;
   updatedAt?: string;
 }
@@ -236,6 +251,8 @@ export interface SiteSettings {
   email: string;
   address: string;
   whatsapp: string;
+  bkashNumber?: string;
+  nagadNumber?: string;
   currency: string;
   timezone: string;
   defaultLicensePolicy: string;

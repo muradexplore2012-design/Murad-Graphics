@@ -10,7 +10,7 @@ import {
   Tag, 
   Sparkles 
 } from 'lucide-react';
-import { getProducts, getCategories } from '../../services/api';
+import { getProducts, getCategories, compareProductsWithPinned } from '../../services/api';
 import { Product, Category } from '../../types';
 import { ProductCard } from '../../components/ui/ProductCard';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -121,7 +121,7 @@ export const ShopPage: React.FC = () => {
       if (sortBy === 'price_asc') return (a.price || 0) - (b.price || 0);
       if (sortBy === 'price_desc') return (b.price || 0) - (a.price || 0);
       if (sortBy === 'popular') return (b.downloadCount || 0) - (a.downloadCount || 0);
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(); // newest
+      return compareProductsWithPinned(a, b); // pinned first, then newest
     });
   }, [products, selectedCategory, priceType, searchQuery, sortBy]);
 

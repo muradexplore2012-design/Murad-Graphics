@@ -199,6 +199,14 @@ export const HomePage: React.FC = () => {
         }
 
         const sortedProducts = [...activeProducts].sort((a, b) => {
+          const aPinned = Boolean(a.isPinned);
+          const bPinned = Boolean(b.isPinned);
+          if (aPinned && !bPinned) return -1;
+          if (!aPinned && bPinned) return 1;
+          if (aPinned && bPinned) {
+            const pinDiff = new Date(b.pinnedAt || b.updatedAt || b.createdAt || 0).getTime() - new Date(a.pinnedAt || a.updatedAt || a.createdAt || 0).getTime();
+            if (pinDiff !== 0) return pinDiff;
+          }
           if (a.isFeatured && !b.isFeatured) return -1;
           if (!a.isFeatured && b.isFeatured) return 1;
           return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();

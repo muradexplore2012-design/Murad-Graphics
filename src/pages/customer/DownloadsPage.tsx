@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { getUserEntitlements, recordDownloadEvent, getProductById, getUserOrders, deleteUserEntitlement } from '../../services/api';
-import { DownloadEntitlement, Product } from '../../types';
-import { Download, FileText, KeyRound, Copy, Check, X, FolderDown, Trash2 } from 'lucide-react';
+import { DownloadEntitlement, Product, ProductVersionOption } from '../../types';
+import { Download, FileText, KeyRound, Copy, Check, X, FolderDown, Trash2, Layers } from 'lucide-react';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { LoginRequiredModal } from '../../components/ui/LoginRequiredModal';
 
@@ -42,6 +42,8 @@ export const DownloadsPage: React.FC = () => {
     downloadUrl?: string;
     instructions?: string;
     productType?: string;
+    versions?: ProductVersionOption[];
+    selectedVersionId?: string;
   } | null>(null);
 
 
@@ -230,23 +232,36 @@ export const DownloadsPage: React.FC = () => {
       await recordDownloadEvent(entitlement.id, entitlement.productId, user?.uid || '');
 
       const zipPass = entitlement.zipPassword || product.zipPassword || '';
-      let targetUrl = '';
+      const validVersions =
+        product.productType === 'software' &&
+        product.hasMultipleVersions &&
+        Array.isArray(product.versions)
+          ? product.versions.filter((v) => v.label && v.downloadUrl)
+          : [];
 
-      if (product.deliveryMethod === 'google_drive' && product.googleDriveUrl) {
-        targetUrl = product.googleDriveUrl;
+      if (validVersions.length > 0) {
         setActiveDownloadModal({
           productName: product.name,
           zipPassword: zipPass,
-          downloadUrl: targetUrl,
+          downloadUrl: validVersions[0].downloadUrl,
+          instructions: product.downloadInstructions,
+          productType: product.productType,
+          versions: validVersions,
+          selectedVersionId: validVersions[0].id
+        });
+      } else if (product.deliveryMethod === 'google_drive' && product.googleDriveUrl) {
+        setActiveDownloadModal({
+          productName: product.name,
+          zipPassword: zipPass,
+          downloadUrl: product.googleDriveUrl,
           instructions: product.downloadInstructions,
           productType: product.productType
         });
       } else if (product.fileMetadata?.downloadUrl) {
-        targetUrl = product.fileMetadata.downloadUrl;
         setActiveDownloadModal({
           productName: product.name,
           zipPassword: zipPass,
-          downloadUrl: targetUrl,
+          downloadUrl: product.fileMetadata.downloadUrl,
           instructions: product.downloadInstructions,
           productType: product.productType
         });
@@ -349,12 +364,20 @@ export const DownloadsPage: React.FC = () => {
                     className="w-16 h-16 rounded-xl object-cover bg-slate-100 shrink-0"
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="mb-1">
+                    <div className="mb-1 flex items-center gap-1.5 flex-wrap">
                       <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${
                         ent.isFree ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'
                       }`}>
                         {ent.isFree ? 'Free Claim' : 'Verified Purchase'}
                       </span>
+                      {productCache[ent.productId]?.productType === 'software' &&
+                        productCache[ent.productId]?.hasMultipleVersions &&
+                        (productCache[ent.productId]?.versions?.length || 0) > 0 && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200/70">
+                          <Layers className="w-2.5 h-2.5" />
+                          <span>{productCache[ent.productId]?.versions?.map(v => v.label).join(' • ')}</span>
+                        </span>
+                      )}
                     </div>
 
                     <Link to={`/product/${ent.productSlug}`}>
@@ -466,8 +489,53 @@ export const DownloadsPage: React.FC = () => {
               </p>
             </div>
 
-            {/* Scrollable Body (ZIP Password + Instructions) */}
+            {/* Scrollable Body (Version Picker + ZIP Password + Instructions) */}
             <div className="p-4 sm:p-5 overflow-y-auto overscroll-contain flex-1 min-h-0 space-y-4">
+              {/* Multi-Version Selector Tabs (if Software has multiple versions) */}
+              {activeDownloadModal.versions && activeDownloadModal.versions.length > 0 && (() => {
+                const selectedVer =
+                  activeDownloadModal.versions.find(v => v.id === activeDownloadModal.selectedVersionId) ||
+                  activeDownloadModal.versions[0];
+                return (
+                  <div className="p-3.5 bg-slate-50 border border-slate-200/90 rounded-2xl space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+                        <Layers className="w-3.5 h-3.5 text-[#7a00ea]" />
+                        <span>ভার্সন সিলেক্ট করুন:</span>
+                      </span>
+                      {selectedVer?.fileSize && (
+                        <span className="text-[10px] font-bold text-slate-500">
+                          Size: {selectedVer.fileSize}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeDownloadModal.versions.map((ver) => {
+                        const isSelected = selectedVer?.id === ver.id;
+                        return (
+                          <button
+                            key={ver.id}
+                            type="button"
+                            onClick={() =>
+                              setActiveDownloadModal(prev =>
+                                prev ? { ...prev, selectedVersionId: ver.id, downloadUrl: ver.downloadUrl } : prev
+                              )
+                            }
+                            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer border ${
+                              isSelected
+                                ? 'bg-[#7a00ea] text-white border-[#7a00ea] shadow-xs'
+                                : 'bg-white text-slate-700 border-slate-200 hover:border-purple-300'
+                            }`}
+                          >
+                            {ver.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* ZIP Password Notice (If Product has Password) */}
               {activeDownloadModal.zipPassword ? (
                 <div className="space-y-3 p-3.5 sm:p-4 bg-purple-50/80 border border-purple-200/90 rounded-2xl">
@@ -545,16 +613,27 @@ export const DownloadsPage: React.FC = () => {
 
             {/* Fixed Bottom Actions */}
             <div className="px-5 pt-3 pb-4 sm:pb-5 border-t border-slate-100 bg-slate-50/80 space-y-2 shrink-0">
-              {activeDownloadModal.downloadUrl && (
-                <button
-                  type="button"
-                  onClick={() => window.open(activeDownloadModal.downloadUrl, '_blank')}
-                  className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>ফাইলটি ডাউনলোড করুন (Google Drive Link)</span>
-                </button>
-              )}
+              {(() => {
+                const selectedVer = activeDownloadModal.versions?.find(
+                  v => v.id === activeDownloadModal.selectedVersionId
+                ) || activeDownloadModal.versions?.[0];
+                const effectiveUrl = selectedVer?.downloadUrl || activeDownloadModal.downloadUrl;
+                if (!effectiveUrl) return null;
+                return (
+                  <button
+                    type="button"
+                    onClick={() => window.open(effectiveUrl, '_blank')}
+                    className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>
+                      {selectedVer
+                        ? `${selectedVer.label} ভার্সন ডাউনলোড করুন (Google Drive)`
+                        : 'ফাইলটি ডাউনলোড করুন (Google Drive Link)'}
+                    </span>
+                  </button>
+                );
+              })()}
               <button
                 type="button"
                 onClick={() => setActiveDownloadModal(null)}

@@ -4,11 +4,12 @@ import {
   getAllProductsAdmin, 
   deleteProduct, 
   updateProduct,
+  compareProductsWithPinned,
   recordAuditLog 
 } from '../../services/api';
 import { Product } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
-import { Plus, Search, Edit2, Trash2, HardDrive, ExternalLink, Sparkles } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, HardDrive, ExternalLink, Sparkles, Pin } from 'lucide-react';
 import { TableSkeleton } from '../../components/ui/Skeletons';
 
 const ADMIN_PRODUCTS_CACHE_KEY = 'mg_admin_products_cache_v1';
@@ -18,7 +19,7 @@ export const AdminProductsPage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>(() => {
     try {
       const saved = localStorage.getItem(ADMIN_PRODUCTS_CACHE_KEY);
-      if (saved) return JSON.parse(saved);
+      if (saved) return (JSON.parse(saved) as Product[]).sort(compareProductsWithPinned);
     } catch {}
     return [];
   });
@@ -55,7 +56,9 @@ export const AdminProductsPage: React.FC = () => {
           targetId: id,
           details: { name }
         });
-        setProducts(products.filter(p => p.id !== id));
+        const nextList = products.filter(p => p.id !== id);
+        setProducts(nextList);
+        try { localStorage.setItem(ADMIN_PRODUCTS_CACHE_KEY, JSON.stringify(nextList)); } catch {}
       } catch (err: any) {
         alert("Delete failed: " + err.message);
       }
@@ -66,9 +69,37 @@ export const AdminProductsPage: React.FC = () => {
     try {
       const nextActive = !product.isActive;
       await updateProduct(product.id, { isActive: nextActive });
-      setProducts(products.map(p => p.id === product.id ? { ...p, isActive: nextActive } : p));
+      const nextList = products.map(p => p.id === product.id ? { ...p, isActive: nextActive } : p);
+      setProducts(nextList);
+      try { localStorage.setItem(ADMIN_PRODUCTS_CACHE_KEY, JSON.stringify(nextList)); } catch {}
     } catch (e: any) {
       alert("Failed to update status: " + e.message);
+    }
+  };
+
+  const handleTogglePin = async (product: Product) => {
+    try {
+      const nextPinned = !product.isPinned;
+      const nextPinnedAt = nextPinned ? new Date().toISOString() : '';
+      await updateProduct(product.id, {
+        isPinned: nextPinned,
+        pinnedAt: nextPinnedAt
+      });
+      await recordAuditLog({
+        adminUid: user?.uid || '',
+        adminEmail: user?.email || '',
+        action: nextPinned ? 'PIN_PRODUCT' : 'UNPIN_PRODUCT',
+        targetType: 'PRODUCT',
+        targetId: product.id,
+        details: { name: product.name, isPinned: nextPinned }
+      });
+      const nextList = products
+        .map(p => p.id === product.id ? { ...p, isPinned: nextPinned, pinnedAt: nextPinnedAt } : p)
+        .sort(compareProductsWithPinned);
+      setProducts(nextList);
+      try { localStorage.setItem(ADMIN_PRODUCTS_CACHE_KEY, JSON.stringify(nextList)); } catch {}
+    } catch (e: any) {
+      alert("Failed to update pin status: " + e.message);
     }
   };
 
@@ -122,7 +153,7 @@ export const AdminProductsPage: React.FC = () => {
             {filtered.map((prod) => (
               <div 
                 key={prod.id} 
-                className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:border-slate-300 transition-all space-y-3"
+                className={`rounded-2xl border p-4 shadow-xs hover:border-slate-300 transition-all space-y-3 ${prod.isPinned ? 'bg-amber-50/40 border-amber-300/80' : 'bg-white border-slate-200'}`}
               >
                 {/* Header: Thumbnail + Title + Price */}
                 <div className="flex items-start gap-3">
@@ -154,7 +185,13 @@ export const AdminProductsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 mt-1.5 text-[11px] text-slate-500">
+                    <div className="flex items-center gap-2 mt-1.5 text-[11px] text-slate-500 flex-wrap">
+                      {prod.isPinned && (
+                        <span className="inline-flex items-center gap-1 font-extrabold text-amber-700 bg-amber-100 border border-amber-300/80 px-2 py-0.5 rounded-md text-[10px]">
+                          <Pin className="w-2.5 h-2.5 fill-amber-600" />
+                          PINNED
+                        </span>
+                      )}
                       <span className="font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
                         {prod.categoryName || 'General'}
                       </span>
@@ -217,6 +254,19 @@ export const AdminProductsPage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleTogglePin(prod)}
+                      className={`px-2.5 py-1.5 rounded-xl border transition-colors flex items-center gap-1 text-xs font-bold cursor-pointer ${
+                        prod.isPinned
+                          ? 'text-amber-700 bg-amber-100 hover:bg-amber-200/80 border-amber-300'
+                          : 'text-slate-600 bg-slate-50 hover:bg-amber-50 hover:text-amber-700 border-slate-200'
+                      }`}
+                      title={prod.isPinned ? 'Unpin from top' : 'Pin to top'}
+                    >
+                      <Pin className={`w-3.5 h-3.5 ${prod.isPinned ? 'fill-amber-600' : ''}`} />
+                      <span>{prod.isPinned ? 'Pinned' : 'Pin'}</span>
+                    </button>
                     <Link
                       to={`/admin/products/${prod.id}`}
                       className="px-2.5 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-200/60 rounded-xl transition-colors flex items-center gap-1 text-xs font-bold"
@@ -255,7 +305,7 @@ export const AdminProductsPage: React.FC = () => {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {filtered.map((prod) => (
-                    <tr key={prod.id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={prod.id} className={`hover:bg-slate-50/80 transition-colors ${prod.isPinned ? 'bg-amber-50/40' : ''}`}>
                       {/* Product Thumbnail + Name + Formats */}
                       <td className="px-3.5 py-3 xl:px-4 xl:py-3.5 min-w-[200px] max-w-[260px]">
                         <div className="flex items-center gap-3">
@@ -273,7 +323,13 @@ export const AdminProductsPage: React.FC = () => {
                               <span className="truncate max-w-[190px] text-xs">{prod.name}</span>
                               <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-blue-600 shrink-0" />
                             </Link>
-                            <div className="flex gap-1 mt-1 flex-wrap">
+                            <div className="flex gap-1 mt-1 flex-wrap items-center">
+                              {prod.isPinned && (
+                                <span className="inline-flex items-center gap-0.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300">
+                                  <Pin className="w-2.5 h-2.5 fill-amber-600" />
+                                  PINNED
+                                </span>
+                              )}
                               {prod.formats?.slice(0, 2).map((f, i) => (
                                 <span key={i} className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
                                   {f}
@@ -340,6 +396,18 @@ export const AdminProductsPage: React.FC = () => {
                       {/* Action Buttons */}
                       <td className="px-3.5 py-3 xl:px-4 xl:py-3.5 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePin(prod)}
+                            className={`p-1.5 rounded-lg transition-colors cursor-pointer border ${
+                              prod.isPinned
+                                ? 'text-amber-600 bg-amber-50 border-amber-200 hover:bg-amber-100'
+                                : 'text-slate-400 border-transparent hover:text-amber-600 hover:bg-amber-50'
+                            }`}
+                            title={prod.isPinned ? 'Unpin from top' : 'Pin post to top'}
+                          >
+                            <Pin className={`w-4 h-4 ${prod.isPinned ? 'fill-amber-500' : ''}`} />
+                          </button>
                           <Link
                             to={`/admin/products/${prod.id}`}
                             className="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
