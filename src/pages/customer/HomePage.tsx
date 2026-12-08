@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   ArrowRight, 
@@ -6,11 +6,16 @@ import {
   Layers, 
   ChevronLeft, 
   ChevronRight, 
-  FolderOpen,
-  Flame,
   CheckCircle2,
   Mail,
-  MessageSquare
+  MessageSquare,
+  Palette,
+  Monitor,
+  Gamepad2,
+  Gift,
+  LayoutGrid,
+  Brush,
+  Image as ImageIcon
 } from 'lucide-react';
 import { 
   getProducts, 
@@ -24,6 +29,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { ProductCardSkeleton } from '../../components/ui/Skeletons';
 import { CategoryIcon } from '../../components/ui/CategoryIcon';
 import { useSEO } from '../../hooks/useSEO';
+import { getProductAssetKind } from '../../utils/productClassify';
 
 export const HomePage: React.FC = () => {
   useSEO({
@@ -97,6 +103,7 @@ export const HomePage: React.FC = () => {
 
   // Hero Slider State (smooth fade & slide)
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [activeAssetTab, setActiveAssetTab] = useState<'all' | 'design' | 'brushes' | 'png' | 'software' | 'game' | 'free'>('all');
   const categoriesScrollRef = useRef<HTMLDivElement>(null);
   const [canScrollCategoriesLeft, setCanScrollCategoriesLeft] = useState(false);
   const [canScrollCategoriesRight, setCanScrollCategoriesRight] = useState(false);
@@ -326,8 +333,141 @@ export const HomePage: React.FC = () => {
     }
   };
 
+  const { designProducts, brushProducts, pngProducts, softwareProducts, gameProducts, freeProducts } = useMemo(() => {
+    const design: Product[] = [];
+    const brushes: Product[] = [];
+    const png: Product[] = [];
+    const software: Product[] = [];
+    const game: Product[] = [];
+    const free: Product[] = [];
+
+    allProducts.forEach((p) => {
+      if (p.isFree) free.push(p);
+      const kind = getProductAssetKind(p);
+      if (kind === 'game') game.push(p);
+      else if (kind === 'software') software.push(p);
+      else if (kind === 'brushes') brushes.push(p);
+      else if (kind === 'png') png.push(p);
+      else design.push(p);
+    });
+
+    return {
+      designProducts: design,
+      brushProducts: brushes,
+      pngProducts: png,
+      softwareProducts: software,
+      gameProducts: game,
+      freeProducts: free,
+    };
+  }, [allProducts]);
+
+  const assetSections = useMemo(
+    () => [
+      {
+        key: 'design' as const,
+        badge: 'Graphic Design',
+        title: 'Design Resources',
+        subtitle: 'Editable AI, EPS, PSD Templates, Calendars & Poster Designs',
+        icon: Palette,
+        iconBoxClass: 'bg-purple-100 text-[#7a00ea] border-purple-200',
+        badgeTextClass: 'text-[#7a00ea]',
+        linkClass: 'text-[#7a00ea] hover:text-[#5b00b8]',
+        link: '/shop?productType=design',
+        linkLabel: 'View All Design Resources',
+        items: designProducts,
+      },
+      {
+        key: 'brushes' as const,
+        badge: 'Photoshop Tools',
+        title: 'Photoshop Brushes',
+        subtitle: 'High-quality ABR brush collections for Photoshop & creative artwork',
+        icon: Brush,
+        iconBoxClass: 'bg-amber-100 text-amber-600 border-amber-200',
+        badgeTextClass: 'text-amber-600',
+        linkClass: 'text-amber-600 hover:text-amber-700',
+        link: '/shop?productType=brushes',
+        linkLabel: 'View All Brushes',
+        items: brushProducts,
+      },
+      {
+        key: 'png' as const,
+        badge: 'PNG Collections',
+        title: 'PNG Pack',
+        subtitle: 'High-resolution transparent PNG elements, effects & asset bundles',
+        icon: ImageIcon,
+        iconBoxClass: 'bg-teal-100 text-teal-600 border-teal-200',
+        badgeTextClass: 'text-teal-600',
+        linkClass: 'text-teal-600 hover:text-teal-700',
+        link: '/shop?productType=png',
+        linkLabel: 'View All PNG Packs',
+        items: pngProducts,
+      },
+      {
+        key: 'software' as const,
+        badge: 'Software Collection',
+        title: 'Software & PC Tools',
+        subtitle: 'Verified editing suites, creative software & Windows utilities',
+        icon: Monitor,
+        iconBoxClass: 'bg-sky-100 text-sky-600 border-sky-200',
+        badgeTextClass: 'text-sky-600',
+        linkClass: 'text-sky-600 hover:text-sky-700',
+        link: '/shop?productType=software',
+        linkLabel: 'View All Software',
+        items: softwareProducts,
+      },
+      {
+        key: 'game' as const,
+        badge: 'Gaming Zone',
+        title: 'PC Games Collection',
+        subtitle: 'Tested offline PC games, repacks & simulator titles',
+        icon: Gamepad2,
+        iconBoxClass: 'bg-indigo-100 text-indigo-600 border-indigo-200',
+        badgeTextClass: 'text-indigo-600',
+        linkClass: 'text-indigo-600 hover:text-indigo-700',
+        link: '/shop?productType=game',
+        linkLabel: 'View All PC Games',
+        items: gameProducts,
+      },
+    ],
+    [designProducts, brushProducts, pngProducts, softwareProducts, gameProducts]
+  );
+
+  const visibleSections =
+    activeAssetTab === 'all'
+      ? assetSections.filter((s) => s.items.length > 0)
+      : activeAssetTab === 'free'
+      ? [
+          {
+            key: 'free' as const,
+            badge: '100% Free',
+            title: 'Free Digital Assets',
+            subtitle: 'Claim free design files, software & PC games directly',
+            icon: Gift,
+            iconBoxClass: 'bg-emerald-100 text-emerald-600 border-emerald-200',
+            badgeTextClass: 'text-emerald-600',
+            linkClass: 'text-emerald-600 hover:text-emerald-700',
+            link: '/shop?type=free',
+            linkLabel: 'View All Free Items',
+            items: freeProducts,
+          },
+        ]
+      : assetSections.filter((s) => s.key === activeAssetTab);
+
+  const filterTabs = [
+    { id: 'all' as const, label: 'All Assets', shortLabel: 'All Assets', count: allProducts.length, icon: LayoutGrid },
+    { id: 'design' as const, label: 'Design Resources', shortLabel: 'Design', count: designProducts.length, icon: Palette },
+    ...(brushProducts.length > 0
+      ? [{ id: 'brushes' as const, label: 'Photoshop Brushes', shortLabel: 'Brushes', count: brushProducts.length, icon: Brush }]
+      : []),
+    ...(pngProducts.length > 0
+      ? [{ id: 'png' as const, label: 'PNG Pack', shortLabel: 'PNG Pack', count: pngProducts.length, icon: ImageIcon }]
+      : []),
+    { id: 'software' as const, label: 'Software & Tools', shortLabel: 'Software', count: softwareProducts.length, icon: Monitor },
+    { id: 'game' as const, label: 'PC Games', shortLabel: 'PC Games', count: gameProducts.length, icon: Gamepad2 },
+  ];
+
   return (
-    <div className="space-y-12 pb-20">
+    <div className="space-y-8 sm:space-y-12 pb-16 sm:pb-20">
       
       {/* ================= HERO SECTION (LEFT MAIN SLIDER + RIGHT PROMO POSTERS) ================= */}
       <section className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
@@ -662,44 +802,143 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* ================= PRODUCT SECTIONS ================= */}
-      <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        
-        {/* Trending Products (Free & Paid All Assets) */}
-        <section>
-          <div className="flex items-end justify-between mb-8">
-            <div>
-              <span className="text-xs font-bold text-amber-500 uppercase tracking-widest flex items-center gap-1">
-                <Flame className="w-3.5 h-3.5" /> Trending Now
+      {/* ================= ORGANIZED ASSET MARKETPLACE SECTIONS ================= */}
+      <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
+
+        {/* Asset Type Switcher Hub (2x2 clean grid on mobile, sleek inline pills on desktop) */}
+        <section className="bg-white/95 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xs p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-7 h-7 rounded-xl bg-purple-100 text-[#7a00ea] flex items-center justify-center shrink-0">
+                <Sparkles className="w-3.5 h-3.5" />
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Trending Products</h2>
+              <div className="min-w-0">
+                <h2 className="text-sm sm:text-base font-black text-slate-900 truncate">
+                  Explore Digital Assets
+                </h2>
+              </div>
             </div>
-            <Link to="/shop" className="text-xs sm:text-sm font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 group">
-              View All <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </Link>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setActiveAssetTab(activeAssetTab === 'free' ? 'all' : 'free')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all cursor-pointer active:scale-95 ${
+                  activeAssetTab === 'free'
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                }`}
+              >
+                <Gift className="w-3 h-3" />
+                <span>Free ({freeProducts.length})</span>
+              </button>
+
+              <Link
+                to="/shop"
+                className="text-[11px] sm:text-xs font-bold text-[#7a00ea] hover:underline inline-flex items-center gap-0.5"
+              >
+                <span>Shop</span>
+                <ArrowRight className="w-3 h-3" />
+              </Link>
+            </div>
           </div>
 
-          {loading ? (
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-6">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <ProductCardSkeleton key={i} />
-              ))}
-            </div>
-          ) : allProducts.length === 0 ? (
-            <EmptyState
-              title="No trending products yet"
-              description="Trending digital assets and design files will be displayed here once published by the administrator."
-              actionLabel="Explore All Products"
-              actionHref="/shop"
-            />
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-6">
-              {allProducts.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          )}
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            {filterTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeAssetTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveAssetTab(tab.id)}
+                  className={`inline-flex items-center justify-between sm:justify-start gap-2 px-3 py-2 sm:px-3.5 rounded-xl text-[11.5px] sm:text-xs font-bold border transition-all duration-200 cursor-pointer active:scale-95 ${
+                    isActive
+                      ? 'bg-gradient-to-r from-[#7a00ea] to-indigo-600 text-white border-transparent shadow-sm shadow-purple-500/20'
+                      : 'bg-slate-50/90 text-slate-700 border-slate-200/90 hover:border-purple-300 hover:bg-purple-50/40'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5 min-w-0">
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-[#7a00ea]'}`} />
+                    <span className="sm:hidden truncate">{tab.shortLabel}</span>
+                    <span className="hidden sm:inline truncate">{tab.label}</span>
+                  </span>
+                  <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${
+                    isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200/80'
+                  }`}>
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </section>
+
+        {/* Loading / Empty / Separated Asset Sections */}
+        {loading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-5">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <ProductCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : allProducts.length === 0 ? (
+          <EmptyState
+            title="No digital assets published yet"
+            description="Digital design resources, software, and PC games will appear here once published."
+            actionLabel="Explore All Products"
+            actionHref="/shop"
+          />
+        ) : visibleSections.length === 0 || visibleSections.every((s) => s.items.length === 0) ? (
+          <EmptyState
+            title="No items in this section yet"
+            description="Switch to All Assets or explore our full digital catalog."
+            actionLabel="Show All Assets"
+            onActionClick={() => setActiveAssetTab('all')}
+          />
+        ) : (
+          <div className="space-y-10 sm:space-y-14">
+            {visibleSections.map((section) => {
+              const SectionIcon = section.icon;
+              return (
+                <section key={section.key} className="space-y-4 sm:space-y-5">
+                  <div className="pb-2.5 sm:pb-3 border-b border-slate-200/80 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                        <div className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl border flex items-center justify-center shrink-0 shadow-2xs ${section.iconBoxClass}`}>
+                          <SectionIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <span className={`text-[10px] sm:text-[10.5px] font-extrabold uppercase tracking-widest block ${section.badgeTextClass}`}>
+                            {section.badge} • {section.items.length} Items
+                          </span>
+                          <h2 className="text-base sm:text-2xl font-black text-slate-900 tracking-tight truncate">
+                            {section.title}
+                          </h2>
+                        </div>
+                      </div>
+
+                      <Link
+                        to={section.link}
+                        className={`text-[11px] sm:text-sm font-bold inline-flex items-center gap-1 group shrink-0 ${section.linkClass}`}
+                      >
+                        <span className="sm:hidden">View All</span>
+                        <span className="hidden sm:inline">{section.linkLabel}</span>
+                        <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform group-hover:translate-x-1" />
+                      </Link>
+                    </div>
+                    <p className="text-[11px] sm:text-xs text-slate-500 pl-11.5 sm:pl-14">{section.subtitle}</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-2.5 sm:gap-5">
+                    {section.items.map((p) => (
+                      <ProductCard key={p.id} product={p} />
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        )}
 
       </div>
     </div>

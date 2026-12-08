@@ -16,6 +16,7 @@ import { ProductCard } from '../../components/ui/ProductCard';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ProductCardSkeleton } from '../../components/ui/Skeletons';
 import { useSEO } from '../../hooks/useSEO';
+import { getProductAssetKind } from '../../utils/productClassify';
 
 export const ShopPage: React.FC = () => {
   useSEO({
@@ -55,6 +56,7 @@ export const ShopPage: React.FC = () => {
 
   // Filter state
   const selectedCategory = searchParams.get('category') || '';
+  const selectedProductType = (searchParams.get('productType') || '').toLowerCase();
   const priceType = searchParams.get('type') || 'all'; // 'all' | 'free' | 'paid'
   const searchQuery = searchParams.get('search') || '';
   const sortBy = searchParams.get('sort') || 'newest'; // 'newest' | 'price_asc' | 'price_desc' | 'popular'
@@ -80,6 +82,9 @@ export const ShopPage: React.FC = () => {
 
   const updateFilter = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams);
+    if (key === 'category') {
+      next.delete('productType');
+    }
     if (!value || value === 'all') {
       next.delete(key);
     } else {
@@ -98,6 +103,21 @@ export const ShopPage: React.FC = () => {
       // Category filter
       if (selectedCategory && p.categoryId !== selectedCategory && p.slug !== selectedCategory) {
         return false;
+      }
+      // Strict Product Type / Collection filter (used by Game, Software & Design nav/section links)
+      if (selectedProductType) {
+        const assetKind = getProductAssetKind(p);
+        if (
+          selectedProductType === 'game' ||
+          selectedProductType === 'software' ||
+          selectedProductType === 'design' ||
+          selectedProductType === 'brushes' ||
+          selectedProductType === 'png'
+        ) {
+          if (assetKind !== selectedProductType) return false;
+        } else if ((p.productType || '').toLowerCase() !== selectedProductType) {
+          return false;
+        }
       }
       // Price filter
       if (priceType === 'free' && !p.isFree) return false;
@@ -123,9 +143,9 @@ export const ShopPage: React.FC = () => {
       if (sortBy === 'popular') return (b.downloadCount || 0) - (a.downloadCount || 0);
       return compareProductsWithPinned(a, b); // pinned first, then newest
     });
-  }, [products, selectedCategory, priceType, searchQuery, sortBy]);
+  }, [products, selectedCategory, selectedProductType, priceType, searchQuery, sortBy]);
 
-  const activeFilterCount = (selectedCategory ? 1 : 0) + (priceType !== 'all' ? 1 : 0) + (searchQuery ? 1 : 0);
+  const activeFilterCount = (selectedCategory ? 1 : 0) + (selectedProductType ? 1 : 0) + (priceType !== 'all' ? 1 : 0) + (searchQuery ? 1 : 0);
 
   return (
     <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">

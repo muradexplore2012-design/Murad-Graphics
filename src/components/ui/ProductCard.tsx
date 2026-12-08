@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, ShoppingCart, Download, Gift } from 'lucide-react';
+import { Heart, ShoppingCart, Download, Gift, Palette, Monitor, Gamepad2, Sparkles, Brush, Image as ImageIcon } from 'lucide-react';
 import { Product } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
 import { useWishlist } from '../../contexts/WishlistContext';
 import { LoginRequiredModal } from './LoginRequiredModal';
+import { getAssetKindMeta } from '../../utils/productClassify';
 
 interface ProductCardProps {
   product: Product;
@@ -21,6 +22,24 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const isFavorited = isInWishlist(product.id);
   const inCart = isInCart(product.id);
   const productLink = `/product/${product.slug || product.id}`;
+  const assetMeta = getAssetKindMeta(product);
+
+  const KindIcon =
+    assetMeta.kind === 'game'
+      ? Gamepad2
+      : assetMeta.kind === 'software'
+      ? Monitor
+      : assetMeta.kind === 'brushes'
+      ? Brush
+      : assetMeta.kind === 'png'
+      ? ImageIcon
+      : Palette;
+
+  const displayFormats = (product.formats || []).slice(0, 2);
+  const discountPercent =
+    !product.isFree && product.comparePrice && product.comparePrice > product.price
+      ? Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100)
+      : 0;
 
   const handleBuyNow = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -40,9 +59,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   };
 
   return (
-    <div className="group bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 hover:border-purple-300 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden relative">
-      
-      {/* 1. Thumbnail Container (Square 1:1, Full-Bleed Top with Optional Inset Badges) */}
+    <div className="group bg-white rounded-2xl border border-slate-200/90 hover:border-purple-400/80 shadow-xs hover:shadow-[0_14px_32px_-10px_rgba(124,58,237,0.2)] transition-all duration-300 flex flex-col justify-between overflow-hidden relative">
+
+      {/* 1. Thumbnail Container (Full 1:1 Square, clean unblocked artwork) */}
       <div className="relative aspect-square w-full overflow-hidden bg-slate-900">
         <Link to={productLink} className="block w-full h-full">
           <img
@@ -54,72 +73,114 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           />
         </Link>
 
-        {/* Free Badge (Only shown if toggled ON in Admin Panel) */}
+        {/* Top-Left Compact Price / Free Badge */}
         {product.isFree && Boolean(product.showFreeBadge) ? (
-          <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 pointer-events-none z-10">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-black bg-[#00c853] text-white shadow-md uppercase tracking-wider">
-              <Gift className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
+          <div className="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 pointer-events-none z-10">
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg text-[9px] sm:text-[11px] font-black bg-[#00c853] text-white shadow-sm uppercase tracking-wider">
+              <Gift className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 stroke-[2.5]" />
               <span>FREE</span>
             </span>
           </div>
         ) : !product.isFree ? (
-          <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 pointer-events-none z-10">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-black bg-[#ef4444] text-white shadow-md tracking-tight">
-              <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
+          <div className="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 pointer-events-none z-10 flex items-center gap-1">
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg text-[9.5px] sm:text-[11px] font-black bg-[#ef4444] text-white shadow-sm tracking-tight">
               <span>৳{product.price}</span>
             </span>
+            {Boolean(product.showDiscountBadge) && discountPercent > 0 && (
+              <span className="hidden sm:inline-flex items-center px-1.5 py-1 rounded-lg text-[10px] font-black bg-amber-400 text-slate-950 shadow-sm">
+                -{discountPercent}%
+              </span>
+            )}
           </div>
         ) : null}
       </div>
 
-      {/* 2. Content Body (Title, Price & Action + Wishlist Row) */}
-      <div className="p-3.5 sm:p-4.5 flex flex-col items-center text-center flex-1 justify-between gap-2 sm:gap-2.5">
-        
-        {/* Product Title (Centered, 2 Lines Max) */}
-        <div className="w-full text-center px-0.5 min-h-[40px] sm:min-h-[46px] flex items-center justify-center">
-          <Link to={productLink} className="block w-full">
-            <h3 className="font-bold text-slate-900 text-sm sm:text-base md:text-[17px] leading-snug line-clamp-2 hover:text-[#7c3aed] transition-colors">
-              {product.name}
-            </h3>
-          </Link>
+      {/* 2. Content Body */}
+      <div className="p-2.5 sm:p-4 flex flex-col text-left flex-1 justify-between gap-2">
+
+        {/* Asset Type / Category Pill & File Format Chips (Below Image - Never blocks thumbnail!) */}
+        <div className="flex items-center justify-between gap-1 min-h-[20px]">
+          <span className={`inline-flex items-center gap-1 text-[9.5px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md border truncate max-w-[66%] ${assetMeta.chipClass}`}>
+            <KindIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
+            <span className="truncate">{product.categoryName || assetMeta.shortLabel}</span>
+          </span>
+
+          {displayFormats.length > 0 && (
+            <div className="flex items-center gap-1 shrink-0">
+              {displayFormats.slice(0, 1).map((fmt, idx) => (
+                <span
+                  key={idx}
+                  className="sm:hidden text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200/70 uppercase"
+                >
+                  {fmt}
+                </span>
+              ))}
+              {displayFormats.map((fmt, idx) => (
+                <span
+                  key={idx}
+                  className="hidden sm:inline-block text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200/70 uppercase"
+                >
+                  {fmt}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Paid Product Price (Free products have no redundant text as requested) */}
-        {!product.isFree ? (
-          <div className="w-full flex items-baseline justify-center gap-1.5 sm:gap-2 my-1 min-h-[28px] sm:min-h-[32px]">
-            <span className="text-xl sm:text-2xl md:text-3xl font-black text-[#7c3aed] tracking-tight">
-              ৳{product.price}
-            </span>
-            {product.comparePrice && product.comparePrice > product.price ? (
-              <span className="text-xs sm:text-sm md:text-base font-bold text-slate-400 line-through">
-                ৳{product.comparePrice}
-              </span>
-            ) : null}
-          </div>
-        ) : null}
+        {/* Product Title */}
+        <Link to={productLink} className="block">
+          <h3 className="font-extrabold text-slate-900 text-[13px] sm:text-[15px] leading-snug line-clamp-2 min-h-[36px] sm:min-h-[42px] group-hover:text-[#7a00ea] transition-colors">
+            {product.name}
+          </h3>
+        </Link>
 
-        {/* Action Button & Wishlist: Side-by-side at bottom */}
-        <div className="w-full pt-1.5 mt-auto flex items-center gap-2">
-          {/* Main Action Button (Get Free / Buy Now) */}
+        {/* Price / Free Meta Row */}
+        <div className="flex items-baseline justify-between gap-2 pt-1 border-t border-slate-100">
+          {!product.isFree ? (
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-lg sm:text-xl font-black text-[#7a00ea] tracking-tight">
+                ৳{product.price}
+              </span>
+              {product.comparePrice && product.comparePrice > product.price ? (
+                <span className="text-[11px] sm:text-xs font-bold text-slate-400 line-through">
+                  ৳{product.comparePrice}
+                </span>
+              ) : null}
+            </div>
+          ) : (
+            <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-extrabold text-emerald-600">
+              <Sparkles className="w-3 h-3" />
+              <span>Free Download</span>
+            </span>
+          )}
+
+          {product.fileSizeText && (
+            <span className="text-[10px] font-semibold text-slate-400 truncate max-w-[75px]">
+              {product.fileSizeText}
+            </span>
+          )}
+        </div>
+
+        {/* Action Button & Wishlist */}
+        <div className="w-full pt-0.5 mt-auto flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={handleBuyNow}
-            className="flex-1 min-w-0 py-2.5 sm:py-3 px-3 sm:px-4 rounded-full bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold text-xs sm:text-sm md:text-base flex items-center justify-center gap-1.5 sm:gap-2 transition-all duration-200 shadow-sm hover:shadow-md active:scale-[0.98] cursor-pointer"
+            className="flex-1 min-w-0 py-2 sm:py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#7a00ea] to-indigo-600 hover:from-[#6800c9] hover:to-indigo-700 text-white font-bold text-xs sm:text-[13px] flex items-center justify-center gap-1.5 transition-all duration-200 shadow-xs hover:shadow-md active:scale-[0.98] cursor-pointer"
           >
             {product.isFree ? (
               <>
-                <Download className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2] shrink-0" />
+                <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.3] shrink-0" />
                 <span className="truncate">Get Free</span>
               </>
             ) : (
               <>
-                <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2] shrink-0" />
+                <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.3] shrink-0" />
                 <span className="truncate">Buy Now</span>
               </>
             )}
           </button>
 
-          {/* Wishlist Heart Button next to Get Free / Buy Now */}
           <button
             type="button"
             onClick={(e) => {
@@ -131,15 +192,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               }
               toggleWishlist(product);
             }}
-            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-purple-200 bg-white hover:bg-purple-50 flex items-center justify-center shrink-0 transition-all duration-200 shadow-xs hover:shadow active:scale-95 cursor-pointer ${
-              isFavorited ? 'text-[#7c3aed] border-purple-400 bg-purple-50' : 'text-slate-500 hover:text-[#7c3aed]'
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shrink-0 transition-all duration-200 active:scale-95 cursor-pointer ${
+              isFavorited
+                ? 'text-[#7a00ea] border-purple-300 bg-purple-50'
+                : 'border-slate-200 bg-white text-slate-500 hover:text-[#7a00ea] hover:border-purple-200 hover:bg-purple-50/50'
             }`}
             title={isFavorited ? 'Remove from wishlist' : 'Save to wishlist'}
             aria-label="Wishlist"
           >
             <Heart
-              className={`w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2] transition-colors ${
-                isFavorited ? 'fill-[#7c3aed] text-[#7c3aed]' : 'text-slate-500 hover:text-[#7c3aed]'
+              className={`w-4 h-4 stroke-[2.2] transition-colors ${
+                isFavorited ? 'fill-[#7a00ea] text-[#7a00ea]' : ''
               }`}
             />
           </button>
