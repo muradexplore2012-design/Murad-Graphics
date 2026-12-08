@@ -1,6 +1,6 @@
 import { Product } from '../types';
 
-export type AssetKind = 'design' | 'templates' | 'png' | 'software' | 'game';
+export type AssetKind = 'design' | 'templates' | 'software' | 'game';
 
 export interface AssetKindMeta {
   kind: AssetKind;
@@ -32,17 +32,14 @@ export function getProductAssetKind(product: Pick<Product, 'productType' | 'cate
   }
   if (
     catLower.includes('brush') ||
+    catLower.includes('png') ||
     catLower.includes('template') ||
     catLower.includes('templet') ||
     ((typeLower === 'template' || typeLower === 'theme') &&
       !catLower.includes('design') &&
-      !catLower.includes('desing') &&
-      !catLower.includes('png'))
+      !catLower.includes('desing'))
   ) {
     return 'templates';
-  }
-  if (catLower.includes('png')) {
-    return 'png';
   }
   return 'design';
 }
@@ -58,19 +55,11 @@ const ASSET_KIND_META: Record<AssetKind, AssetKindMeta> = {
   },
   templates: {
     kind: 'templates',
-    label: 'Template & Brush',
+    label: 'Template',
     shortLabel: 'Templates',
     badgeClass: 'bg-amber-950/85 text-amber-100 border-amber-400/40',
     chipClass: 'bg-amber-50 text-amber-700 border-amber-200/80',
     accentText: 'text-amber-600',
-  },
-  png: {
-    kind: 'png',
-    label: 'PNG Pack',
-    shortLabel: 'PNG Pack',
-    badgeClass: 'bg-teal-950/85 text-teal-100 border-teal-400/40',
-    chipClass: 'bg-teal-50 text-teal-700 border-teal-200/80',
-    accentText: 'text-teal-600',
   },
   software: {
     kind: 'software',

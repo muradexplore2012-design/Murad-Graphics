@@ -111,11 +111,10 @@ export const ShopPage: React.FC = () => {
           selectedProductType === 'game' ||
           selectedProductType === 'software' ||
           selectedProductType === 'design' ||
-          selectedProductType === 'templates' ||
-          selectedProductType === 'png'
+          selectedProductType === 'templates'
         ) {
           if (assetKind !== selectedProductType) return false;
-        } else if (selectedProductType === 'brushes') {
+        } else if (selectedProductType === 'brushes' || selectedProductType === 'png') {
           if (assetKind !== 'templates') return false;
         } else if ((p.productType || '').toLowerCase() !== selectedProductType) {
           return false;

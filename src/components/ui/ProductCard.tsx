@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, ShoppingCart, Download, Gift, Palette, Monitor, Gamepad2, Sparkles, Brush, Image as ImageIcon } from 'lucide-react';
+import { Heart, ShoppingCart, Download, Gift, Palette, Monitor, Gamepad2, Sparkles, Layers } from 'lucide-react';
 import { Product } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
@@ -30,9 +30,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       : assetMeta.kind === 'software'
       ? Monitor
       : assetMeta.kind === 'templates'
-      ? Brush
-      : assetMeta.kind === 'png'
-      ? ImageIcon
+      ? Layers
       : Palette;
 
   const displayFormats = (product.formats || []).slice(0, 2);

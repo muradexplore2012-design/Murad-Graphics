@@ -13,9 +13,7 @@ import {
   Monitor,
   Gamepad2,
   Gift,
-  LayoutGrid,
-  Brush,
-  Image as ImageIcon
+  LayoutGrid
 } from 'lucide-react';
 import { 
   getProducts, 
@@ -103,8 +101,11 @@ export const HomePage: React.FC = () => {
 
   // Hero Slider State (smooth fade & slide)
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [activeAssetTab, setActiveAssetTab] = useState<'all' | 'design' | 'software' | 'game' | 'templates' | 'png' | 'free'>('all');
+  const [activeAssetTab, setActiveAssetTab] = useState<'all' | 'design' | 'software' | 'game' | 'templates' | 'free'>('all');
   const categoriesScrollRef = useRef<HTMLDivElement>(null);
+  const assetContainerRef = useRef<HTMLDivElement>(null);
+  const assetTrackRef = useRef<HTMLDivElement>(null);
+  const [assetTravelX, setAssetTravelX] = useState<number>(0);
   const [canScrollCategoriesLeft, setCanScrollCategoriesLeft] = useState(false);
   const [canScrollCategoriesRight, setCanScrollCategoriesRight] = useState(false);
   const [hasCategoriesOverflow, setHasCategoriesOverflow] = useState(false);
@@ -325,6 +326,30 @@ export const HomePage: React.FC = () => {
     };
   }, [categories]);
 
+  useEffect(() => {
+    const updateAssetTravel = () => {
+      const container = assetContainerRef.current;
+      const track = assetTrackRef.current;
+      if (!container || !track) return;
+      setAssetTravelX(container.clientWidth - track.scrollWidth);
+    };
+
+    updateAssetTravel();
+    const raf = requestAnimationFrame(updateAssetTravel);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateAssetTravel) : null;
+    if (ro) {
+      if (assetContainerRef.current) ro.observe(assetContainerRef.current);
+      if (assetTrackRef.current) ro.observe(assetTrackRef.current);
+    }
+    window.addEventListener('resize', updateAssetTravel);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro?.disconnect();
+      window.removeEventListener('resize', updateAssetTravel);
+    };
+  }, [allProducts.length]);
+
   const scrollCategories = (direction: 'left' | 'right') => {
     if (categoriesScrollRef.current) {
       const scrollAmount = direction === 'left' ? -320 : 320;
@@ -333,10 +358,9 @@ export const HomePage: React.FC = () => {
     }
   };
 
-  const { designProducts, templateProducts, pngProducts, softwareProducts, gameProducts, freeProducts } = useMemo(() => {
+  const { designProducts, templateProducts, softwareProducts, gameProducts, freeProducts } = useMemo(() => {
     const design: Product[] = [];
     const templates: Product[] = [];
-    const png: Product[] = [];
     const software: Product[] = [];
     const game: Product[] = [];
     const free: Product[] = [];
@@ -347,14 +371,23 @@ export const HomePage: React.FC = () => {
       if (kind === 'game') game.push(p);
       else if (kind === 'software') software.push(p);
       else if (kind === 'templates') templates.push(p);
-      else if (kind === 'png') png.push(p);
       else design.push(p);
+    });
+
+    // Keep PNG Pack & general Templates ahead of Photoshop Brushes unless pinned
+    templates.sort((a, b) => {
+      const aPinned = Boolean(a.isPinned);
+      const bPinned = Boolean(b.isPinned);
+      if (aPinned !== bPinned) return aPinned ? -1 : 1;
+      const aBrush = (a.categoryName || '').toLowerCase().includes('brush');
+      const bBrush = (b.categoryName || '').toLowerCase().includes('brush');
+      if (aBrush !== bBrush) return aBrush ? 1 : -1;
+      return 0;
     });
 
     return {
       designProducts: design,
       templateProducts: templates,
-      pngProducts: png,
       softwareProducts: software,
       gameProducts: game,
       freeProducts: free,
@@ -404,10 +437,10 @@ export const HomePage: React.FC = () => {
       },
       {
         key: 'templates' as const,
-        badge: 'Templates & Brushes',
-        title: 'Templates & Photoshop Brushes',
-        subtitle: 'All editable templates, Photoshop ABR brushes & creative presets',
-        icon: Brush,
+        badge: 'Templates & Bundles',
+        title: 'Templates',
+        subtitle: 'Creative Templates, PNG Packs & Photoshop Brushes',
+        icon: Layers,
         iconBoxClass: 'bg-amber-100 text-amber-600 border-amber-200',
         badgeTextClass: 'text-amber-600',
         linkClass: 'text-amber-600 hover:text-amber-700',
@@ -415,21 +448,8 @@ export const HomePage: React.FC = () => {
         linkLabel: 'View All Templates',
         items: templateProducts,
       },
-      {
-        key: 'png' as const,
-        badge: 'PNG Collections',
-        title: 'PNG Pack',
-        subtitle: 'High-resolution transparent PNG elements, effects & asset bundles',
-        icon: ImageIcon,
-        iconBoxClass: 'bg-teal-100 text-teal-600 border-teal-200',
-        badgeTextClass: 'text-teal-600',
-        linkClass: 'text-teal-600 hover:text-teal-700',
-        link: '/shop?productType=png',
-        linkLabel: 'View All PNG Packs',
-        items: pngProducts,
-      },
     ],
-    [designProducts, softwareProducts, gameProducts, templateProducts, pngProducts]
+    [designProducts, softwareProducts, gameProducts, templateProducts]
   );
 
   const visibleSections =
@@ -459,10 +479,7 @@ export const HomePage: React.FC = () => {
     { id: 'software' as const, label: 'Software & Tools', shortLabel: 'Software', count: softwareProducts.length, icon: Monitor },
     { id: 'game' as const, label: 'PC Games', shortLabel: 'PC Games', count: gameProducts.length, icon: Gamepad2 },
     ...(templateProducts.length > 0
-      ? [{ id: 'templates' as const, label: 'Templates & Brushes', shortLabel: 'Templates', count: templateProducts.length, icon: Brush }]
-      : []),
-    ...(pngProducts.length > 0
-      ? [{ id: 'png' as const, label: 'PNG Pack', shortLabel: 'PNG Pack', count: pngProducts.length, icon: ImageIcon }]
+      ? [{ id: 'templates' as const, label: 'Templates', shortLabel: 'Templates', count: templateProducts.length, icon: Layers }]
       : []),
     { id: 'free' as const, label: 'Free Assets', shortLabel: 'Free', count: freeProducts.length, icon: Gift },
   ];
@@ -806,57 +823,50 @@ export const HomePage: React.FC = () => {
       {/* ================= ORGANIZED ASSET MARKETPLACE SECTIONS ================= */}
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
 
-        {/* Slim Running Asset Type Switcher Bar (Scrolls continuously like announcement bar) */}
-        <section className="relative bg-white/95 rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden asset-marquee-wrap py-2">
-          {/* Subtle edge fade masks */}
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-10 bg-gradient-to-r from-white to-transparent z-10" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-10 bg-gradient-to-l from-white to-transparent z-10" />
-
-          <div className="animate-asset-marquee items-center">
-            {[0, 1].map((loopIndex) => (
-              <div
-                key={loopIndex}
-                aria-hidden={loopIndex === 1}
-                className="flex items-center gap-2 sm:gap-2.5 pr-2 sm:pr-2.5 shrink-0 whitespace-nowrap"
-              >
-                {filterTabs.map((tab) => {
-                  const Icon = tab.icon;
-                  const isActive = activeAssetTab === tab.id;
-                  const isFreeTab = tab.id === 'free';
-                  return (
-                    <button
-                      key={`${loopIndex}-${tab.id}`}
-                      type="button"
-                      tabIndex={loopIndex === 1 ? -1 : undefined}
-                      onClick={() => setActiveAssetTab(tab.id)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] sm:text-xs font-bold border transition-all duration-200 cursor-pointer active:scale-95 shrink-0 ${
-                        isActive
-                          ? isFreeTab
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                            : 'bg-gradient-to-r from-[#7a00ea] to-indigo-600 text-white border-transparent shadow-xs shadow-purple-500/20'
-                          : isFreeTab
-                          ? 'bg-emerald-50/90 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                          : 'bg-slate-50/90 text-slate-700 border-slate-200/90 hover:border-purple-300 hover:bg-purple-50/40'
-                      }`}
-                    >
-                      <Icon className={`w-3.5 h-3.5 shrink-0 ${
-                        isActive ? 'text-white' : isFreeTab ? 'text-emerald-600' : 'text-[#7a00ea]'
-                      }`} />
-                      <span>{tab.label}</span>
-                      <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold shrink-0 ${
-                        isActive
-                          ? 'bg-white/20 text-white'
-                          : isFreeTab
-                          ? 'bg-white text-emerald-700 border border-emerald-200/70'
-                          : 'bg-white text-slate-500 border border-slate-200/80'
-                      }`}>
-                        {tab.count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
+        {/* Slim Back-and-Forth Scrolling Asset Type Bar (Start -> End pause -> Back to Start) */}
+        <section className="relative bg-white/95 rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden asset-marquee-wrap py-2 px-2.5 sm:px-3.5">
+          <div ref={assetContainerRef} className="overflow-hidden w-full">
+            <div
+              ref={assetTrackRef}
+              style={{ '--travel-x': `${assetTravelX}px` } as React.CSSProperties}
+              className="animate-asset-pingpong items-center gap-2 sm:gap-2.5 whitespace-nowrap"
+            >
+              {filterTabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeAssetTab === tab.id;
+                const isFreeTab = tab.id === 'free';
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveAssetTab(tab.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] sm:text-xs font-bold border transition-all duration-200 cursor-pointer active:scale-95 shrink-0 ${
+                      isActive
+                        ? isFreeTab
+                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                          : 'bg-gradient-to-r from-[#7a00ea] to-indigo-600 text-white border-transparent shadow-xs shadow-purple-500/20'
+                        : isFreeTab
+                        ? 'bg-emerald-50/90 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                        : 'bg-slate-50/90 text-slate-700 border-slate-200/90 hover:border-purple-300 hover:bg-purple-50/40'
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${
+                      isActive ? 'text-white' : isFreeTab ? 'text-emerald-600' : 'text-[#7a00ea]'
+                    }`} />
+                    <span>{tab.label}</span>
+                    <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold shrink-0 ${
+                      isActive
+                        ? 'bg-white/20 text-white'
+                        : isFreeTab
+                        ? 'bg-white text-emerald-700 border border-emerald-200/70'
+                        : 'bg-white text-slate-500 border border-slate-200/80'
+                    }`}>
+                      {tab.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </section>
 
