@@ -248,6 +248,8 @@ export const ProductDetailPage: React.FC = () => {
           sessionStorage.setItem(`mg_cache_entitlements_${user.uid}`, JSON.stringify(existing));
           sessionStorage.setItem('mg_cache_entitlements_current', JSON.stringify(existing));
         }
+        // Invalidate stale orders cache so AccountPage fetches fresh order record immediately
+        localStorage.removeItem(`mg_user_orders_${user.uid}`);
       } catch {}
       confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 } });
 
@@ -255,7 +257,7 @@ export const ProductDetailPage: React.FC = () => {
       setShowDownloadModal(true);
     } catch (e: any) {
       console.error("Free download error:", e);
-      setShowDownloadModal(true);
+      alert("ডাউনলোড রেকর্ড সেভ করতে সমস্যা হয়েছে: " + (e?.message || 'Unknown error'));
     } finally {
       setDownloading(false);
     }

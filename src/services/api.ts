@@ -529,12 +529,12 @@ export const createOrder = async (orderData: Omit<Order, "id" | "createdAt" | "u
   const now = new Date().toISOString();
   const orderNumber = `MG-${Date.now().toString().slice(-6)}`;
   
-  const payload: Omit<Order, "id"> = {
+  const payload = cleanUndefined({
     ...orderData,
     orderNumber,
     createdAt: now,
     updatedAt: now
-  };
+  }) as Omit<Order, "id">;
 
   const docRef = await addDoc(collection(db, "orders"), payload);
   const createdOrder = { id: docRef.id, ...payload };
@@ -547,16 +547,45 @@ export const createOrder = async (orderData: Omit<Order, "id" | "createdAt" | "u
   return createdOrder;
 };
 
-export const getUserOrders = async (userId: string): Promise<Order[]> => {
+export const getUserOrders = async (userId: string, userEmail?: string): Promise<Order[]> => {
   try {
-    const q = query(
-      collection(db, "orders"),
-      where("userId", "==", userId)
-    );
-    const snap = await getDocs(q);
-    const list = snap.docs
-      .map((d) => ({ id: d.id, ...d.data() } as Order))
-      .filter((o) => o.status !== 'deleted' && !(o as any).hiddenByUser);
+    const orderMap = new Map<string, Order>();
+
+    try {
+      const q = query(
+        collection(db, "orders"),
+        where("userId", "==", userId)
+      );
+      const snap = await getDocs(q);
+      snap.docs.forEach((d) => {
+        const o = { id: d.id, ...d.data() } as Order;
+        if (o.status !== 'deleted' && !(o as any).hiddenByUser) {
+          orderMap.set(o.id, o);
+        }
+      });
+    } catch (e) {
+      console.warn("Error querying orders by userId:", e);
+    }
+
+    if (userEmail && userEmail.includes('@')) {
+      try {
+        const qEmail = query(
+          collection(db, "orders"),
+          where("userEmail", "==", userEmail)
+        );
+        const emailSnap = await getDocs(qEmail);
+        emailSnap.docs.forEach((d) => {
+          const o = { id: d.id, ...d.data() } as Order;
+          if (o.status !== 'deleted' && !(o as any).hiddenByUser && !orderMap.has(o.id)) {
+            orderMap.set(o.id, o);
+          }
+        });
+      } catch {
+        // Fallback if email query is restricted for non-matching UIDs
+      }
+    }
+
+    const list = Array.from(orderMap.values());
     return list.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
   } catch (err) {
     console.error("Error fetching user orders:", err);
@@ -732,30 +761,39 @@ export const grantEntitlementsForOrder = async (order: Order) => {
 
   for (const item of order.items) {
     const entitlementDocRef = doc(collection(db, "downloadEntitlements"));
-    batch.set(entitlementDocRef, {
+    batch.set(entitlementDocRef, cleanUndefined({
       userId: order.userId,
-      userEmail: order.userEmail,
+      userEmail: order.userEmail || '',
+      customerName: order.customerName || '',
+      customerPhone: order.customerPhone || '',
       productId: item.productId,
       productName: item.name,
-      productSlug: item.slug,
-      thumbnail: item.thumbnail,
+      productSlug: item.slug || '',
+      thumbnail: item.thumbnail || '',
       orderId: order.id,
-      isFree: item.isFree,
+      isFree: Boolean(item.isFree),
       zipPassword: item.zipPassword || '',
       deliveryMethod: item.deliveryMethod || 'direct_upload',
       accessGrantedAt: now,
       downloadCount: 0,
       status: 'active'
-    });
-
-    // Increment product purchase count
-    const productRef = doc(db, "products", item.productId);
-    batch.update(productRef, {
-      purchaseCount: increment(1)
-    });
+    }));
   }
 
   await batch.commit();
+
+  // Increment product purchase count separately so product write rules never block customer entitlements
+  for (const item of order.items) {
+    if (!item.productId) continue;
+    try {
+      const productRef = doc(db, "products", item.productId);
+      await updateDoc(productRef, {
+        purchaseCount: increment(1)
+      });
+    } catch {
+      // Non-admin customers do not have direct write access on products catalog
+    }
+  }
 };
 
 export const grantFreeEntitlement = async (user: { uid: string; email: string; displayName?: string }, product: Product): Promise<void> => {
@@ -772,13 +810,14 @@ export const grantFreeEntitlement = async (user: { uid: string; email: string; d
     );
     const snap = await getDocs(q);
 
-    const activeDoc = snap.docs.find(d => !d.data().status || d.data().status === 'active');
+    const activeDoc = snap.docs.find(d => (!d.data().status || d.data().status === 'active') && !d.data().hiddenByUser);
 
     if (!activeDoc) {
       if (!snap.empty) {
         // Reactivate previously deleted/hidden document
         await updateDoc(snap.docs[0].ref, cleanUndefined({
           status: 'active',
+          hiddenByUser: false,
           productName: product.name || '',
           productSlug: product.slug || '',
           thumbnail: product.thumbnail || '',
@@ -815,6 +854,7 @@ export const grantFreeEntitlement = async (user: { uid: string; email: string; d
       const orderSnap = await getDocs(existingOrderQ);
       const hasOrder = orderSnap.docs.some(d => {
         const data = d.data();
+        if (data.status === 'deleted' || data.hiddenByUser) return false;
         return data.items?.some((i: any) => i.productId === product.id);
       });
 
@@ -881,7 +921,7 @@ export const getUserEntitlements = async (userId: string, userEmail?: string): P
       const snap = await getDocs(q);
       snap.docs.forEach((d) => {
         const item = { id: d.id, ...d.data() } as DownloadEntitlement;
-        if (!item.status || item.status === 'active') {
+        if ((!item.status || item.status === 'active') && !(item as any).hiddenByUser) {
           listMap.set(item.productId || item.id, item);
         }
       });
@@ -899,7 +939,7 @@ export const getUserEntitlements = async (userId: string, userEmail?: string): P
         const emailSnap = await getDocs(qEmail);
         emailSnap.docs.forEach((d) => {
           const item = { id: d.id, ...d.data() } as DownloadEntitlement;
-          if (!item.status || item.status === 'active') {
+          if ((!item.status || item.status === 'active') && !(item as any).hiddenByUser) {
             if (!listMap.has(item.productId || item.id)) {
               listMap.set(item.productId || item.id, item);
             }
@@ -939,25 +979,19 @@ export const checkUserEntitlement = async (userId: string, productId: string): P
 
 export const deleteUserEntitlement = async (entitlementId: string, userId: string, productId?: string): Promise<void> => {
   try {
-    // 1. If entitlementId starts with order_, extract order id and mark it deleted/hidden
+    // Soft-hide from customer Library so Admin Panel records stay intact unless permanently deleted in Admin
     if (entitlementId && entitlementId.startsWith('order_')) {
       const parts = entitlementId.split('_');
-      // format: order_{orderId}_{productId}
       const orderId = parts[1];
       if (orderId) {
         const orderRef = doc(db, "orders", orderId);
-        await deleteDoc(orderRef).catch(async () => {
-          await updateDoc(orderRef, { status: 'deleted', hiddenByUser: true });
-        });
+        await updateDoc(orderRef, { hiddenByUser: true, updatedAt: new Date().toISOString() }).catch(() => {});
       }
     } else if (entitlementId) {
       const entRef = doc(db, "downloadEntitlements", entitlementId);
-      await deleteDoc(entRef).catch(async () => {
-        await updateDoc(entRef, { status: 'deleted' });
-      });
+      await updateDoc(entRef, { hiddenByUser: true }).catch(() => {});
     }
 
-    // 2. Also find and delete any matching entitlements in downloadEntitlements
     if (productId && userId) {
       try {
         const q = query(
@@ -967,13 +1001,12 @@ export const deleteUserEntitlement = async (entitlementId: string, userId: strin
         );
         const snap = await getDocs(q);
         for (const d of snap.docs) {
-          await deleteDoc(d.ref).catch(() => updateDoc(d.ref, { status: 'deleted' }));
+          await updateDoc(d.ref, { hiddenByUser: true }).catch(() => {});
         }
       } catch (e) {
-        console.warn("Could not batch delete entitlement docs:", e);
+        console.warn("Could not hide entitlement docs:", e);
       }
 
-      // Also soft-delete / hide any order in 'orders' containing this productId
       try {
         const orderQ = query(
           collection(db, "orders"),
@@ -984,46 +1017,40 @@ export const deleteUserEntitlement = async (entitlementId: string, userId: strin
         for (const d of oSnap.docs) {
           const data = d.data();
           if (data.items?.some((i: any) => i.productId === productId)) {
-            await deleteDoc(d.ref).catch(() => updateDoc(d.ref, { status: 'deleted', hiddenByUser: true }));
+            await updateDoc(d.ref, { hiddenByUser: true, updatedAt: new Date().toISOString() }).catch(() => {});
           }
         }
       } catch (oe) {
-        console.warn("Could not batch delete order docs for product:", oe);
+        console.warn("Could not hide order docs for product:", oe);
       }
     }
   } catch (err) {
-    console.error("Error deleting entitlement:", err);
+    console.error("Error hiding entitlement:", err);
     throw err;
   }
 };
 
 export const deleteUserOrder = async (orderId: string, userId: string, productIds?: string[]): Promise<void> => {
   try {
-    // 1. If it's a synthetic entitlement order
     if (orderId.startsWith('ent_')) {
       const realEntId = orderId.replace('ent_', '');
       await deleteUserEntitlement(realEntId, userId, productIds?.[0]);
       return;
     }
 
-    // 2. Real order in 'orders' collection
     const orderRef = doc(db, "orders", orderId);
-    await deleteDoc(orderRef).catch(async () => {
-      await updateDoc(orderRef, {
-        status: 'deleted',
-        hiddenByUser: true,
-        updatedAt: new Date().toISOString()
-      });
-    });
+    await updateDoc(orderRef, {
+      hiddenByUser: true,
+      updatedAt: new Date().toISOString()
+    }).catch(() => {});
 
-    // 3. Also delete corresponding download entitlements for the items in this order
     if (productIds && productIds.length > 0) {
       for (const pId of productIds) {
         await deleteUserEntitlement('', userId, pId).catch(() => {});
       }
     }
   } catch (err) {
-    console.error("Error deleting order:", err);
+    console.error("Error hiding order:", err);
     throw err;
   }
 };

@@ -83,7 +83,7 @@ export const DownloadsPage: React.FC = () => {
       try {
         const [ents, orders] = await Promise.all([
           getUserEntitlements(user.uid, user.email || undefined),
-          getUserOrders(user.uid).catch(() => [])
+          getUserOrders(user.uid, user.email || undefined).catch(() => [])
         ]);
 
         // Read deleted blacklist to prevent resurrection of deleted items on refresh

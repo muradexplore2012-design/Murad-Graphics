@@ -49,7 +49,7 @@ export const AccountPage: React.FC = () => {
 
       try {
         const [userOrders, userEnts] = await Promise.all([
-          getUserOrders(user.uid),
+          getUserOrders(user.uid, user.email || undefined),
           getUserEntitlements(user.uid, user.email || undefined)
         ]);
 
@@ -68,6 +68,42 @@ export const AccountPage: React.FC = () => {
 
         const activeOrders = userOrders.filter(o => !deletedOrderIds.has(o.id));
         const activeEnts = userEnts.filter(e => !deletedProductIds.has(e.productId));
+
+        // Sync library count accurately (include verified/free order items just like DownloadsPage)
+        const syncedEnts = [...activeEnts];
+        const syncedProductIds = new Set(syncedEnts.map(e => e.productId));
+        activeOrders.forEach(order => {
+          if (
+            order.paymentStatus === 'verified' ||
+            order.subtotal === 0 ||
+            order.paymentMethod === 'free_checkout' ||
+            order.paymentMethod === 'free' ||
+            order.paymentMethod === 'Free Download'
+          ) {
+            order.items?.forEach(item => {
+              if (!item.productId || deletedProductIds.has(item.productId)) return;
+              if (!syncedProductIds.has(item.productId)) {
+                syncedProductIds.add(item.productId);
+                syncedEnts.push({
+                  id: `order_${order.id}_${item.productId}`,
+                  userId: user.uid,
+                  userEmail: user.email || '',
+                  productId: item.productId,
+                  productName: item.name,
+                  productSlug: item.slug,
+                  thumbnail: item.thumbnail,
+                  orderId: order.id,
+                  isFree: item.isFree,
+                  zipPassword: item.zipPassword || '',
+                  deliveryMethod: item.deliveryMethod,
+                  accessGrantedAt: order.createdAt,
+                  downloadCount: 0,
+                  status: 'active'
+                });
+              }
+            });
+          }
+        });
 
         // Merge free entitlements into orders list so claimed free items show up in My Orders & Purchases
         const existingProductIdsInOrders = new Set();
@@ -106,7 +142,7 @@ export const AccountPage: React.FC = () => {
         );
 
         setOrders(combinedOrders);
-        setEntitlements(activeEnts);
+        setEntitlements(syncedEnts);
         try {
           localStorage.setItem(ordersCacheKey, JSON.stringify(combinedOrders));
         } catch {}
