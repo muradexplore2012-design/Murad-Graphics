@@ -9,7 +9,6 @@ import {
   CheckCircle2, 
   Mail,
   MessageSquare,
-  Search,
   X,
   Star,
   ShieldCheck,
@@ -34,6 +33,7 @@ import {
 } from '../../services/api';
 import { Category, Product, Review } from '../../types';
 import { getProductDisplaySpecs } from '../../utils/categorySpecs';
+import { getAssetKindMeta } from '../../utils/productClassify';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
 import { useWishlist } from '../../contexts/WishlistContext';
@@ -99,6 +99,9 @@ export const ProductDetailPage: React.FC = () => {
   const [quantity, setQuantity] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<'description' | 'additional' | 'reviews'>('description');
   const [isZoomOpen, setIsZoomOpen] = useState<boolean>(false);
+  const [isHoverZoom, setIsHoverZoom] = useState<boolean>(false);
+  const [zoomOrigin, setZoomOrigin] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
+  const [modalZoomed, setModalZoomed] = useState<boolean>(false);
 
   // Review form state
   const [ratingInput, setRatingInput] = useState(5);
@@ -340,6 +343,7 @@ export const ProductDetailPage: React.FC = () => {
 
   const isFavorited = isInWishlist(product.id);
   const inCart = isInCart(product.id);
+  const assetMeta = getAssetKindMeta(product);
   const allImages = [product.thumbnail, ...(product.previews || [])].filter(Boolean);
   const activeVersions =
     product.productType === 'software' &&
@@ -361,27 +365,49 @@ export const ProductDetailPage: React.FC = () => {
         {/* ================= LEFT COLUMN: MAIN PRODUCT POSTER & GALLERY ================= */}
         <div className="lg:col-span-5 space-y-4 max-w-[460px] lg:max-w-[480px] mx-auto w-full">
           
-          {/* Main Poster Container (Exact 1080:1080 Square 1:1 Aspect Ratio) */}
-          <div className="relative group rounded-3xl border border-slate-200/90 overflow-hidden bg-slate-900 shadow-sm aspect-square w-full flex items-center justify-center">
+          {/* Main Poster Container (Desktop cursor-pan zoom + Mobile tap-to-zoom lightbox) */}
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Zoom product image"
+            onClick={() => setIsZoomOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setIsZoomOpen(true);
+              }
+            }}
+            onMouseEnter={() => {
+              if (typeof window !== 'undefined' && !window.matchMedia?.('(pointer: coarse)').matches) {
+                setIsHoverZoom(true);
+              }
+            }}
+            onMouseMove={(e) => {
+              if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches) return;
+              const rect = e.currentTarget.getBoundingClientRect();
+              const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+              const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+              setZoomOrigin({ x, y });
+              if (!isHoverZoom) setIsHoverZoom(true);
+            }}
+            onMouseLeave={() => {
+              setIsHoverZoom(false);
+              setZoomOrigin({ x: 50, y: 50 });
+            }}
+            className="relative group rounded-3xl border border-slate-200/90 overflow-hidden bg-slate-900 shadow-sm aspect-square w-full flex items-center justify-center cursor-zoom-in select-none"
+          >
             <img
               src={selectedImage}
               alt={product.name}
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              style={{
+                transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+                transform: isHoverZoom ? 'scale(1.85)' : 'scale(1)',
+              }}
+              className="w-full h-full object-cover transition-transform duration-150 ease-out pointer-events-none"
             />
 
-            {/* Magnifying Glass Zoom Button */}
-            <button
-              type="button"
-              onClick={() => setIsZoomOpen(true)}
-              className="absolute top-4 right-4 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-slate-700 shadow-md flex items-center justify-center transition-all hover:scale-105 active:scale-95 z-10 border border-slate-200/80 cursor-pointer"
-              title="Click to Zoom Poster"
-              aria-label="Zoom poster"
-            >
-              <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-slate-700" />
-            </button>
-
             {product.isFree && Boolean(product.showFreeBadge) && (
-              <span className="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-emerald-600 text-white font-extrabold text-[11px] sm:text-xs shadow-md tracking-wider z-10">
+              <span className="absolute top-3 left-3 sm:top-4 sm:left-4 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-emerald-600 text-white font-extrabold text-[11px] sm:text-xs shadow-md tracking-wider z-10 pointer-events-none">
                 FREE DOWNLOAD
               </span>
             )}
@@ -406,44 +432,53 @@ export const ProductDetailPage: React.FC = () => {
         </div>
 
         {/* ================= RIGHT COLUMN: DETAILS, PRICE, ACTIONS & TRUST BADGES ================= */}
-        <div className="lg:col-span-7 space-y-5">
-          
-          {/* Product Title & Wishlist */}
-          <div className="flex items-start justify-between gap-4">
-            <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-black text-slate-900 tracking-tight leading-snug">
-              {product.name}
-            </h1>
-            <button
-              onClick={() => {
-                if (!user) {
-                  setAuthModalOpen(true);
-                  return;
-                }
-                toggleWishlist(product);
-              }}
-              className={`p-2.5 rounded-2xl border transition-all shrink-0 ${
-                isFavorited ? 'border-rose-200 bg-rose-50 text-rose-500' : 'border-slate-200 hover:bg-slate-50 text-slate-400 hover:text-slate-600'
-              }`}
-              title="Add to Wishlist"
-            >
-              <Heart className={`w-5 h-5 ${isFavorited ? 'fill-rose-500' : ''}`} />
-            </button>
+        <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-7 space-y-5">
+
+          {/* Category & Asset Type Pills + Quick Breadcrumb */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold border ${assetMeta.chipClass}`}>
+              <Layers className="w-3 h-3" />
+              <span>{product.categoryName || assetMeta.label}</span>
+            </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+              <CheckCircle2 className="w-3 h-3" />
+              <span>In Stock • Instant Digital</span>
+            </span>
           </div>
 
-          {/* Price Range & In Stock Badge (Matching Screenshot) */}
-          <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-2xl sm:text-3xl font-black text-[#7a00ea] tracking-tight">
-              {product.isFree ? (
-                <span className="text-emerald-600">FREE</span>
-              ) : product.comparePrice ? (
-                `${product.price.toLocaleString()}৳ – ${product.comparePrice.toLocaleString()}৳`
-              ) : (
-                `${product.price.toLocaleString()}৳`
-              )}
-            </span>
-            <span className="px-3 py-1 rounded-md bg-purple-100/90 text-purple-700 font-bold text-xs tracking-wide">
-              In Stock
-            </span>
+          {/* Product Title (Full Width - No awkward floating icon) */}
+          <h1 className="text-xl sm:text-3xl lg:text-[30px] font-black text-slate-900 tracking-tight leading-snug">
+            {product.name}
+          </h1>
+
+          {/* Price Block */}
+          <div className="flex items-center gap-3 flex-wrap pb-3 border-b border-slate-100">
+            {product.isFree ? (
+              <div className="flex items-center gap-2">
+                <span className="text-2xl sm:text-3xl font-black text-emerald-600 tracking-tight">
+                  FREE
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">
+                  100% Free Resource
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-baseline gap-2.5 flex-wrap">
+                <span className="text-2xl sm:text-3xl font-black text-[#7a00ea] tracking-tight">
+                  ৳{product.price.toLocaleString()}
+                </span>
+                {product.comparePrice && product.comparePrice > product.price ? (
+                  <>
+                    <span className="text-sm sm:text-base font-bold text-slate-400 line-through">
+                      ৳{product.comparePrice.toLocaleString()}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[11px] font-extrabold">
+                      Save {Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100)}%
+                    </span>
+                  </>
+                ) : null}
+              </div>
+            )}
           </div>
 
           {/* Short Description */}
@@ -453,8 +488,39 @@ export const ProductDetailPage: React.FC = () => {
             </p>
           )}
 
+          {/* Quick Asset Specs Chips (Formats, File Size, Compatibility) */}
+          {(product.formats?.length > 0 || product.fileSizeText || product.compatibility) && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/70 text-xs">
+              {product.formats && product.formats.length > 0 && (
+                <div className="flex items-center gap-2 min-w-0">
+                  <FileText className="w-4 h-4 text-[#7a00ea] shrink-0" />
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Formats</span>
+                    <span className="font-bold text-slate-800 truncate block">{product.formats.join(', ')}</span>
+                  </div>
+                </div>
+              )}
+              {product.fileSizeText && (
+                <div className="flex items-center gap-2 min-w-0">
+                  <HardDrive className="w-4 h-4 text-[#7a00ea] shrink-0" />
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">File Size</span>
+                    <span className="font-bold text-slate-800 truncate block">{product.fileSizeText}</span>
+                  </div>
+                </div>
+              )}
+              {product.compatibility && (
+                <div className="flex items-center gap-2 min-w-0">
+                  <Sparkles className="w-4 h-4 text-[#7a00ea] shrink-0" />
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Compatibility</span>
+                    <span className="font-bold text-slate-800 truncate block">{product.compatibility}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
-          
           {/* Multi-Version Selector Tabs (Software Multi-Version Mode e.g. 2024–2026) */}
           {activeVersions.length > 0 && (
             <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-50/90 border border-slate-200/90 space-y-2.5">
@@ -501,43 +567,43 @@ export const ProductDetailPage: React.FC = () => {
             </div>
           )}
 
-          {/* Quantity Stepper & Add to Cart / Buy Now (Matching Screenshot) */}
-          <div className="pt-2">
-            {hasEntitlement ? (
-              <div className="space-y-3">
-                <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs font-semibold flex items-center gap-2">
-                      <Check className="w-4 h-4" />
-                      <span>You have purchased access to this product. Download your source files anytime below:</span>
-                    </div>
-                    <button
-                      onClick={handlePaidDownloadAccess}
-                      disabled={downloading}
-                      className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition-all active:scale-95 cursor-pointer"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>
-                        {downloading
-                          ? 'Preparing file...'
-                          : `${product.customButtonText || (product.productType === 'game' ? 'Download Game' : product.productType === 'software' ? 'Download Software' : product.productType === 'template' ? 'Download Template' : 'Download Source File')}${selectedVersion ? ` (${selectedVersion.label})` : ''}`}
-                      </span>
-                    </button>
+          {/* Primary Action Button + Wishlist Heart Side-by-Side */}
+          <div className="pt-1 space-y-3">
+            {hasEntitlement && (
+              <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-800 text-xs font-semibold flex items-center gap-2">
+                <Check className="w-4 h-4 shrink-0" />
+                <span>You have purchased access to this product. Download your source files anytime below:</span>
               </div>
-            ) : product.isFree ? (
-              <button
-                onClick={handleFreeDownload}
-                disabled={downloading}
-                className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition-all active:scale-95 cursor-pointer"
-              >
-                <Download className="w-4 h-4" />
-                <span>
-                  {downloading
-                    ? 'Processing...'
-                    : `${product.customButtonText || (product.productType === 'game' ? 'Download Free Game' : product.productType === 'software' ? 'Download Free Software' : product.productType === 'template' ? 'Download Free Template' : 'Download Free Resource')}${selectedVersion ? ` (${selectedVersion.label})` : ''}`}
-                </span>
-              </button>
-            ) : (
-              <div className="w-full">
-                {/* Instant Buy Now Button (Purple, Full Width) */}
+            )}
+
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              {hasEntitlement ? (
+                <button
+                  onClick={handlePaidDownloadAccess}
+                  disabled={downloading}
+                  className="flex-1 h-12 sm:h-13 flex items-center justify-center gap-2 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md shadow-emerald-600/20 transition-all active:scale-[0.98] cursor-pointer"
+                >
+                  <Download className="w-4 h-4 shrink-0" />
+                  <span className="truncate">
+                    {downloading
+                      ? 'Preparing file...'
+                      : `${product.customButtonText || (product.productType === 'game' ? 'Download Game' : product.productType === 'software' ? 'Download Software' : product.productType === 'template' ? 'Download Template' : 'Download Source File')}${selectedVersion ? ` (${selectedVersion.label})` : ''}`}
+                  </span>
+                </button>
+              ) : product.isFree ? (
+                <button
+                  onClick={handleFreeDownload}
+                  disabled={downloading}
+                  className="flex-1 h-12 sm:h-13 flex items-center justify-center gap-2 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md shadow-emerald-600/20 transition-all active:scale-[0.98] cursor-pointer"
+                >
+                  <Download className="w-4 h-4 shrink-0" />
+                  <span className="truncate">
+                    {downloading
+                      ? 'Processing...'
+                      : `${product.customButtonText || (product.productType === 'game' ? 'Download Free Game' : product.productType === 'software' ? 'Download Free Software' : product.productType === 'template' ? 'Download Free Template' : 'Download Free Resource')}${selectedVersion ? ` (${selectedVersion.label})` : ''}`}
+                  </span>
+                </button>
+              ) : (
                 <button
                   type="button"
                   onClick={() => {
@@ -548,27 +614,49 @@ export const ProductDetailPage: React.FC = () => {
                     }
                     navigate('/checkout');
                   }}
-                  className="w-full h-12 sm:h-13 px-6 rounded-2xl bg-[#7a00ea] hover:bg-[#6c00d4] text-white font-black text-sm sm:text-base shadow-lg shadow-purple-600/25 transition-all flex items-center justify-center gap-2 active:scale-98 cursor-pointer"
+                  className="flex-1 h-12 sm:h-13 px-6 rounded-2xl bg-gradient-to-r from-[#7a00ea] to-indigo-600 hover:from-[#6800c9] hover:to-indigo-700 text-white font-black text-sm sm:text-base shadow-lg shadow-purple-600/25 transition-all flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer"
                 >
                   <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 shrink-0 stroke-[2.2]" />
                   <span>Buy Now — ৳{product.price.toLocaleString()}</span>
                 </button>
-              </div>
-            )}
+              )}
+
+              {/* Wishlist Heart Button Placed Right Beside Main CTA */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (!user) {
+                    setAuthModalOpen(true);
+                    return;
+                  }
+                  toggleWishlist(product);
+                }}
+                className={`h-12 sm:h-13 px-4 sm:px-5 rounded-2xl border-2 transition-all shrink-0 flex items-center justify-center gap-1.5 font-bold text-xs cursor-pointer active:scale-95 ${
+                  isFavorited
+                    ? 'border-rose-300 bg-rose-50 text-rose-600 shadow-xs'
+                    : 'border-slate-200 bg-white hover:border-purple-300 hover:bg-purple-50/60 text-slate-600 hover:text-[#7a00ea]'
+                }`}
+                title={isFavorited ? 'Saved in Wishlist' : 'Save to Wishlist'}
+                aria-label="Add to Wishlist"
+              >
+                <Heart className={`w-5 h-5 transition-transform ${isFavorited ? 'fill-rose-500 text-rose-500 scale-110' : ''}`} />
+                <span className="hidden sm:inline">{isFavorited ? 'Saved' : 'Wishlist'}</span>
+              </button>
+            </div>
 
             {downloadSuccessMessage && (
-              <div className="mt-3 p-3 bg-emerald-50 text-emerald-700 text-xs font-semibold rounded-xl text-center">
+              <div className="p-3 bg-emerald-50 text-emerald-700 text-xs font-semibold rounded-xl text-center">
                 {downloadSuccessMessage}
               </div>
             )}
           </div>
 
-          {/* Value Proposition Trust Badges Bar (Matching Home Page: 100% Genuine | Fast Delivery | Live Support) */}
-          <div className="grid grid-cols-3 py-3 sm:py-3.5 px-1 sm:px-4 rounded-2xl bg-white border border-purple-100/70 shadow-xs divide-x divide-slate-100">
+          {/* Value Proposition Trust Badges Bar */}
+          <div className="grid grid-cols-3 py-3 sm:py-3.5 px-1 sm:px-4 rounded-2xl bg-slate-50/70 border border-slate-200/70 divide-x divide-slate-200/70">
             
             {/* 100% Genuine */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-100/80 text-[#7a00ea] flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
               </div>
               <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
@@ -578,7 +666,7 @@ export const ProductDetailPage: React.FC = () => {
 
             {/* Fast Delivery */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-100/80 text-[#7a00ea] flex items-center justify-center shrink-0">
                 <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
               </div>
               <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
@@ -588,7 +676,7 @@ export const ProductDetailPage: React.FC = () => {
 
             {/* Live Support */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-100/80 text-[#7a00ea] flex items-center justify-center shrink-0">
                 <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
               </div>
               <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
@@ -812,14 +900,23 @@ export const ProductDetailPage: React.FC = () => {
       {/* ================= POSTER ZOOM / LIGHTBOX MODAL ================= */}
       {isZoomOpen && typeof document !== 'undefined' && createPortal(
         <div 
-          className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[99999] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
-          onClick={() => setIsZoomOpen(false)}
+          className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[99999] bg-black/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200"
+          onClick={() => {
+            setIsZoomOpen(false);
+            setModalZoomed(false);
+          }}
         >
-          <div className="relative max-w-4xl max-h-[90vh] bg-slate-950 rounded-3xl overflow-hidden p-2 shadow-2xl border border-white/20" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="relative max-w-4xl w-full max-h-[90dvh] bg-slate-950 rounded-2xl sm:rounded-3xl overflow-auto p-2 shadow-2xl border border-white/20 flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
-              onClick={() => setIsZoomOpen(false)}
-              className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black transition-all shadow-md"
+              onClick={() => {
+                setIsZoomOpen(false);
+                setModalZoomed(false);
+              }}
+              className="fixed sm:absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-black transition-all shadow-md border border-white/20 cursor-pointer"
               aria-label="Close Preview"
             >
               <X className="w-5 h-5" />
@@ -827,7 +924,12 @@ export const ProductDetailPage: React.FC = () => {
             <img
               src={selectedImage}
               alt={product.name}
-              className="w-full h-auto max-h-[82vh] object-contain rounded-2xl"
+              onClick={() => setModalZoomed((z) => !z)}
+              className={`rounded-xl sm:rounded-2xl transition-transform duration-200 select-none ${
+                modalZoomed
+                  ? 'w-[165%] max-w-none cursor-zoom-out'
+                  : 'w-full h-auto max-h-[84dvh] object-contain cursor-zoom-in'
+              }`}
             />
           </div>
         </div>,

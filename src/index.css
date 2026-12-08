@@ -14,7 +14,7 @@ html {
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -22,7 +22,7 @@ body {
   color: #1e293b;
   background-color: #f8fafc;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -72,4 +72,51 @@ netlify-drawer,
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Smooth continuous announcement ticker marquee */
+@keyframes announcement-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-announcement-marquee {
+  display: flex;
+  width: max-content;
+  animation: announcement-marquee 38s linear infinite;
+  will-change: transform;
+}
+
+.announcement-marquee-wrap:hover .animate-announcement-marquee {
+  animation-play-state: paused;
+}
+
+/* Back-and-forth (ping-pong) asset bar scroll: start -> end (pause) -> back to start */
+@keyframes asset-pingpong {
+  0%, 10% {
+    transform: translate3d(0, 0, 0);
+  }
+  45%, 55% {
+    transform: translate3d(var(--travel-x, 0px), 0, 0);
+  }
+  90%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-asset-pingpong {
+  display: flex;
+  width: max-content;
+  animation: asset-pingpong 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.asset-marquee-wrap:hover .animate-asset-pingpong,
+.asset-marquee-wrap:active .animate-asset-pingpong,
+.asset-marquee-wrap:focus-within .animate-asset-pingpong {
+  animation-play-state: paused;
 }

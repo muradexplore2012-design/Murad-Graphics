@@ -92,13 +92,19 @@ export const AdminSettingsPage: React.FC = () => {
     setSaving(true);
     setSaveSuccess(false);
     try {
-      await updateSiteSettings(settings);
-      if (settings.siteTitle) {
-        document.title = settings.siteTitle;
+      const cleanedSettings: SiteSettings = {
+        ...settings,
+        bkashNumber: (settings.bkashNumber || '01777511464').trim(),
+        nagadNumber: (settings.nagadNumber || '01713763011').trim(),
+      };
+      setSettings(cleanedSettings);
+      await updateSiteSettings(cleanedSettings);
+      if (cleanedSettings.siteTitle) {
+        document.title = cleanedSettings.siteTitle;
       }
       try {
-        localStorage.setItem('mg_site_settings_cache', JSON.stringify(settings));
-        window.dispatchEvent(new CustomEvent('mg_site_settings_updated', { detail: settings }));
+        localStorage.setItem('mg_site_settings_cache', JSON.stringify(cleanedSettings));
+        window.dispatchEvent(new CustomEvent('mg_site_settings_updated', { detail: cleanedSettings }));
       } catch {}
       await recordAuditLog({
         adminUid: user?.uid || '',

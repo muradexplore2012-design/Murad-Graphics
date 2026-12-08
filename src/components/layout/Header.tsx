@@ -144,7 +144,77 @@ export const Header: React.FC = () => {
 
   return (
     <>
-    <header className="sticky top-0 z-50 shrink-0 bg-white shadow-sm border-b border-slate-100">
+      {/* ================= TOP AI TRUST RUNNING ANNOUNCEMENT BAR ================= */}
+      <div className="relative z-50 shrink-0 bg-gradient-to-r from-[#4c0099] via-[#7a00ea] to-blue-600 text-white border-b border-white/15 overflow-hidden announcement-marquee-wrap">
+        <div className="py-2">
+          <div className="animate-announcement-marquee items-center">
+            {[0, 1].map((loopIndex) => (
+              <div
+                key={loopIndex}
+                aria-hidden={loopIndex === 1}
+                className="flex items-center gap-8 sm:gap-12 pr-8 sm:pr-12 shrink-0 whitespace-nowrap text-[11.5px] sm:text-xs font-semibold tracking-tight"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold uppercase tracking-wide border border-white/25">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-3 h-3 text-amber-300 shrink-0" aria-hidden="true">
+                      <path d="M12 2L14.4 8.6L21 11L14.4 13.4L12 20L9.6 13.4L3 11L9.6 8.6L12 2Z" />
+                      <path d="M19 15L20 17.5L22.5 18.5L20 19.5L19 22L18 19.5L15.5 18.5L18 17.5L19 15Z" />
+                    </svg>
+                    <span>AI System</span>
+                  </span>
+                  <span>
+                    এই ওয়েবসাইটটি সম্পূর্ণ আধুনিক AI ও স্মার্ট অটোমেশন সিস্টেম দ্বারা পরিচালিত — ১০০% নিরাপদ ও বিশ্বস্ত ডিজিটাল প্ল্যাটফর্ম।
+                  </span>
+                </span>
+
+                <span className="text-white/40">•</span>
+
+                <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-100 text-[10px] font-extrabold uppercase tracking-wide border border-emerald-300/30">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-3 h-3 text-emerald-300 shrink-0" aria-hidden="true">
+                      <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2ZM10.6 16.2L6.8 12.4L8.2 11L10.6 13.4L15.8 8.2L17.2 9.6L10.6 16.2Z" />
+                    </svg>
+                    <span>100% Trusted</span>
+                  </span>
+                  <span>
+                    অরিজিনাল ও যাচাইকৃত ডিজাইন রিসোর্স, এডিটেবল ফাইল, প্রিমিয়াম সফটওয়্যার ও পিসি গেমস কালেকশন।
+                  </span>
+                </span>
+
+                <span className="text-white/40">•</span>
+
+                <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-100 text-[10px] font-extrabold uppercase tracking-wide border border-amber-300/30">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-3 h-3 text-amber-300 shrink-0" aria-hidden="true">
+                      <path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" />
+                    </svg>
+                    <span>Instant Access</span>
+                  </span>
+                  <span>
+                    ফ্রি ফাইল এক ক্লিকেই ডাউনলোড এবং পেইড অর্ডার bKash ও Nagad-এ দ্রুত ভেরিফাইড ডেলিভারি।
+                  </span>
+                </span>
+
+                <span className="text-white/40">•</span>
+
+                <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-100 text-[10px] font-extrabold uppercase tracking-wide border border-sky-300/30">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-3 h-3 text-sky-200 shrink-0" aria-hidden="true">
+                      <path d="M12 3C6.5 3 2 6.8 2 11.5C2 14.1 3.4 16.4 5.6 18L4.5 21.5L8.6 19.6C9.7 19.9 10.8 20 12 20C17.5 20 22 16.2 22 11.5C22 6.8 17.5 3 12 3Z" />
+                    </svg>
+                    <span>Support</span>
+                  </span>
+                  <span>
+                    যেকোনো সহায়তায় সরাসরি WhatsApp সাপোর্ট ({whatsappPhone}) — নিশ্চিন্তে ডাউনলোড করুন Vyrqonix থেকে।
+                  </span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <header className="sticky top-0 z-50 shrink-0 bg-white shadow-sm border-b border-slate-100">
       
       {/* ================= DESKTOP TOP ROW (hidden md:block) ================= */}
       <div className="hidden md:block max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
@@ -306,10 +376,9 @@ export const Header: React.FC = () => {
           </form>
         </div>
       </div>
-    </header>
 
-      {/* ================= BOTTOM ROW: Category Pill + Menu Links + Actions (Not Pinned) ================= */}
-      <div className="relative z-40 shrink-0 bg-white border-b border-slate-100 shadow-2xs hidden md:block">
+      {/* ================= BOTTOM ROW: Category Pill + Menu Links + Actions (Pinned with Top Bar) ================= */}
+      <div className="bg-white border-t border-slate-100 hidden md:block">
         <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 gap-4">
             
@@ -366,7 +435,7 @@ export const Header: React.FC = () => {
                 </Link>
 
                 <Link
-                  to="/shop?search=game"
+                  to="/shop?productType=game"
                   className={`px-2.5 lg:px-3.5 py-1.5 rounded-full transition-all ${
                     location.search.toLowerCase().includes('game')
                       ? 'bg-blue-50 text-blue-600'
@@ -377,7 +446,7 @@ export const Header: React.FC = () => {
                 </Link>
 
                 <Link
-                  to="/shop?search=software"
+                  to="/shop?productType=software"
                   className={`px-2.5 lg:px-3.5 py-1.5 rounded-full transition-all ${
                     location.search.toLowerCase().includes('software')
                       ? 'bg-blue-50 text-blue-600'
@@ -548,6 +617,7 @@ export const Header: React.FC = () => {
           </div>
         </div>
       </div>
+    </header>
 
       {/* ================= ALL CATEGORIES SIDEBAR DRAWER (Mobile & Desktop) ================= */}
       {typeof document !== 'undefined' && createPortal(
