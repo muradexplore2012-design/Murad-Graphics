@@ -29,7 +29,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       ? Gamepad2
       : assetMeta.kind === 'software'
       ? Monitor
-      : assetMeta.kind === 'brushes'
+      : assetMeta.kind === 'templates'
       ? Brush
       : assetMeta.kind === 'png'
       ? ImageIcon

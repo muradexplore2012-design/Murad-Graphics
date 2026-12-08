@@ -1,6 +1,6 @@
 import { Product } from '../types';
 
-export type AssetKind = 'design' | 'brushes' | 'png' | 'software' | 'game';
+export type AssetKind = 'design' | 'templates' | 'png' | 'software' | 'game';
 
 export interface AssetKindMeta {
   kind: AssetKind;
@@ -30,8 +30,16 @@ export function getProductAssetKind(product: Pick<Product, 'productType' | 'cate
   ) {
     return 'software';
   }
-  if (catLower.includes('brush')) {
-    return 'brushes';
+  if (
+    catLower.includes('brush') ||
+    catLower.includes('template') ||
+    catLower.includes('templet') ||
+    ((typeLower === 'template' || typeLower === 'theme') &&
+      !catLower.includes('design') &&
+      !catLower.includes('desing') &&
+      !catLower.includes('png'))
+  ) {
+    return 'templates';
   }
   if (catLower.includes('png')) {
     return 'png';
@@ -48,10 +56,10 @@ const ASSET_KIND_META: Record<AssetKind, AssetKindMeta> = {
     chipClass: 'bg-purple-50 text-[#7a00ea] border-purple-200/80',
     accentText: 'text-[#7a00ea]',
   },
-  brushes: {
-    kind: 'brushes',
-    label: 'Photoshop Brush',
-    shortLabel: 'Brushes',
+  templates: {
+    kind: 'templates',
+    label: 'Template & Brush',
+    shortLabel: 'Templates',
     badgeClass: 'bg-amber-950/85 text-amber-100 border-amber-400/40',
     chipClass: 'bg-amber-50 text-amber-700 border-amber-200/80',
     accentText: 'text-amber-600',
