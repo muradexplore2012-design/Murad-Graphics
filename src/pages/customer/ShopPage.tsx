@@ -246,25 +246,50 @@ export const ShopPage: React.FC = () => {
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Categories</label>
               <div className="flex flex-col gap-1 max-h-56 overflow-y-auto no-scrollbar text-xs font-medium text-slate-700">
                 <button
-                  onClick={() => updateFilter('category', '')}
+                  onClick={() => {
+                    const next = new URLSearchParams(searchParams);
+                    next.delete('category');
+                    next.delete('productType');
+                    setSearchParams(next);
+                  }}
                   className={`px-3 py-2 rounded-xl text-left transition-all ${
-                    !selectedCategory ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50'
+                    !selectedCategory && !selectedProductType && !searchQuery
+                      ? 'bg-blue-50 text-blue-700 font-bold'
+                      : 'hover:bg-slate-50'
                   }`}
                 >
                   All Categories
                 </button>
-                {categories.map((c) => (
-                  <button
-                    key={c.id}
-                    onClick={() => updateFilter('category', c.id)}
-                    className={`px-3 py-2 rounded-xl text-left transition-all flex items-center justify-between ${
-                      selectedCategory === c.id ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50'
-                    }`}
-                  >
-                    <span className="truncate">{c.name}</span>
-                    {selectedCategory === c.id && <Check className="w-3.5 h-3.5 text-blue-600" />}
-                  </button>
-                ))}
+                {categories.map((c) => {
+                  const cName = c.name.toLowerCase();
+                  const q = searchQuery.toLowerCase();
+                  const isMatchedByType =
+                    !selectedCategory &&
+                    ((selectedProductType === 'game' && cName.includes('game')) ||
+                      (selectedProductType === 'software' && (cName.includes('software') || cName.includes('softwer'))) ||
+                      (selectedProductType === 'design' && (cName.includes('design') || cName.includes('desing'))) ||
+                      (q === 'game' && cName.includes('game')) ||
+                      (q === 'software' && (cName.includes('software') || cName.includes('softwer'))));
+                  const isActiveCat = selectedCategory === c.id || selectedCategory === c.slug || isMatchedByType;
+                  return (
+                    <button
+                      key={c.id}
+                      onClick={() => {
+                        const next = new URLSearchParams(searchParams);
+                        next.delete('productType');
+                        next.delete('search');
+                        next.set('category', c.id);
+                        setSearchParams(next);
+                      }}
+                      className={`px-3 py-2 rounded-xl text-left transition-all flex items-center justify-between ${
+                        isActiveCat ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50'
+                      }`}
+                    >
+                      <span className="truncate">{c.name}</span>
+                      {isActiveCat && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

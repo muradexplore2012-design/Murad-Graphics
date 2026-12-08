@@ -925,8 +925,8 @@ export const HomePage: React.FC = () => {
                     <p className="text-[11px] sm:text-xs text-slate-500 pl-11.5 sm:pl-14">{section.subtitle}</p>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-2.5 sm:gap-5">
-                    {section.items.map((p) => (
+                  <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
+                    {(activeAssetTab === 'all' ? section.items.slice(0, 4) : section.items).map((p) => (
                       <ProductCard key={p.id} product={p} />
                     ))}
                   </div>
