@@ -542,6 +542,10 @@ export const ProductDetailPage: React.FC = () => {
                   type="button"
                   onClick={() => {
                     addToCart(product);
+                    if (!user) {
+                      navigate('/login?redirect=' + encodeURIComponent('/checkout'));
+                      return;
+                    }
                     navigate('/checkout');
                   }}
                   className="w-full h-12 sm:h-13 px-6 rounded-2xl bg-[#7a00ea] hover:bg-[#6c00d4] text-white font-black text-sm sm:text-base shadow-lg shadow-purple-600/25 transition-all flex items-center justify-center gap-2 active:scale-98 cursor-pointer"

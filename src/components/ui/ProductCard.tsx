@@ -32,6 +32,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     if (!inCart) {
       addToCart(product);
     }
+    if (!user) {
+      navigate('/login?redirect=' + encodeURIComponent('/checkout'));
+      return;
+    }
     navigate('/checkout');
   };
 

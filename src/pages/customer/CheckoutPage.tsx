@@ -23,10 +23,16 @@ import { createOrder, getSiteSettings, DEFAULT_SITE_SETTINGS } from '../../servi
 import confetti from 'canvas-confetti';
 
 export const CheckoutPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { cart, totalPrice, clearCart } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate('/login?redirect=' + encodeURIComponent('/checkout'), { replace: true });
+    }
+  }, [authLoading, user, navigate]);
 
   const stateCouponDiscount = location.state?.couponDiscount || 0;
   const stateCouponCode = location.state?.couponCode || '';
@@ -227,12 +233,12 @@ export const CheckoutPage: React.FC = () => {
           </div>
 
           <Link
-            to="/cart"
+            to="/shop"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-[#7a00ea] bg-white px-3 py-2 sm:px-3.5 rounded-xl border border-slate-200 shadow-2xs transition-colors shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Back to Cart</span>
-            <span className="sm:hidden">Cart</span>
+            <span className="hidden sm:inline">Back to Shop</span>
+            <span className="sm:hidden">Shop</span>
           </Link>
         </div>
 
