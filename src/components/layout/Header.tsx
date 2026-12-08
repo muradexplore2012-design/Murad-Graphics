@@ -143,7 +143,8 @@ export const Header: React.FC = () => {
   const whatsappCleanNumber = whatsappPhone.replace(/[^0-9]/g, '');
 
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-sm border-b border-slate-100 transition-all">
+    <>
+    <header className="sticky top-0 z-50 shrink-0 bg-white shadow-sm border-b border-slate-100">
       
       {/* ================= DESKTOP TOP ROW (hidden md:block) ================= */}
       <div className="hidden md:block max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
@@ -305,9 +306,10 @@ export const Header: React.FC = () => {
           </form>
         </div>
       </div>
+    </header>
 
-      {/* ================= BOTTOM ROW: Category Pill + Menu Links + Actions ================= */}
-      <div className="bg-white border-t border-slate-100 hidden md:block">
+      {/* ================= BOTTOM ROW: Category Pill + Menu Links + Actions (Not Pinned) ================= */}
+      <div className="relative z-40 shrink-0 bg-white border-b border-slate-100 shadow-2xs hidden md:block">
         <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 gap-4">
             
@@ -342,7 +344,9 @@ export const Header: React.FC = () => {
                 <Link
                   to="/shop"
                   className={`px-2.5 lg:px-3.5 py-1.5 rounded-full transition-all ${
-                    isActiveRoute('/shop')
+                    isActiveRoute('/shop') &&
+                    !location.search.toLowerCase().includes('game') &&
+                    !location.search.toLowerCase().includes('software')
                       ? 'bg-blue-50 text-blue-600'
                       : 'text-slate-600 hover:text-blue-600 hover:bg-slate-50'
                   }`}
@@ -370,6 +374,17 @@ export const Header: React.FC = () => {
                   }`}
                 >
                   Game
+                </Link>
+
+                <Link
+                  to="/shop?search=software"
+                  className={`px-2.5 lg:px-3.5 py-1.5 rounded-full transition-all ${
+                    location.search.toLowerCase().includes('software')
+                      ? 'bg-blue-50 text-blue-600'
+                      : 'text-slate-600 hover:text-blue-600 hover:bg-slate-50'
+                  }`}
+                >
+                  Software
                 </Link>
 
                 <Link
@@ -685,6 +700,6 @@ export const Header: React.FC = () => {
         type={authModal.type}
       />
 
-    </header>
+    </>
   );
 };
