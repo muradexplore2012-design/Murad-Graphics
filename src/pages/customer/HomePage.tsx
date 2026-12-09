@@ -101,7 +101,7 @@ export const HomePage: React.FC = () => {
 
   // Hero Slider State (smooth fade & slide)
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [activeAssetTab, setActiveAssetTab] = useState<'all' | 'design' | 'software' | 'game' | 'templates' | 'free'>('all');
+  const [activeAssetTab, setActiveAssetTab] = useState<'all' | 'featured' | 'templates' | 'free'>('all');
   const categoriesScrollRef = useRef<HTMLDivElement>(null);
   const assetContainerRef = useRef<HTMLDivElement>(null);
   const assetTrackRef = useRef<HTMLDivElement>(null);
@@ -358,130 +358,113 @@ export const HomePage: React.FC = () => {
     }
   };
 
-  const { designProducts, templateProducts, softwareProducts, gameProducts, freeProducts } = useMemo(() => {
-    const design: Product[] = [];
+  const { allDesignAssets, featuredDesignAssets, pureDesignResources, templateAssets, freeDesignAssets } = useMemo(() => {
+    const allDesign: Product[] = [];
+    const pureDesign: Product[] = [];
     const templates: Product[] = [];
-    const software: Product[] = [];
-    const game: Product[] = [];
-    const free: Product[] = [];
+    const freeDesign: Product[] = [];
 
     allProducts.forEach((p) => {
-      if (p.isFree) free.push(p);
       const kind = getProductAssetKind(p);
-      if (kind === 'game') game.push(p);
-      else if (kind === 'software') software.push(p);
-      else if (kind === 'templates') templates.push(p);
-      else design.push(p);
+      if (kind === 'game' || kind === 'software') return;
+
+      allDesign.push(p);
+      if (p.isFree) freeDesign.push(p);
+      if (kind === 'templates') templates.push(p);
+      else pureDesign.push(p);
     });
 
-    // Keep PNG Pack & general Templates ahead of Photoshop Brushes unless pinned
-    templates.sort((a, b) => {
-      const aPinned = Boolean(a.isPinned);
-      const bPinned = Boolean(b.isPinned);
-      if (aPinned !== bPinned) return aPinned ? -1 : 1;
-      const aBrush = (a.categoryName || '').toLowerCase().includes('brush');
-      const bBrush = (b.categoryName || '').toLowerCase().includes('brush');
-      if (aBrush !== bBrush) return aBrush ? 1 : -1;
-      return 0;
-    });
+    const featured = allDesign.filter((p) => p.isPinned || p.isFeatured);
+    const featuredList = featured.length > 0 ? featured : allDesign.slice(0, 4);
 
     return {
-      designProducts: design,
-      templateProducts: templates,
-      softwareProducts: software,
-      gameProducts: game,
-      freeProducts: free,
+      allDesignAssets: allDesign,
+      featuredDesignAssets: featuredList,
+      pureDesignResources: pureDesign,
+      templateAssets: templates,
+      freeDesignAssets: freeDesign,
     };
   }, [allProducts]);
 
   const assetSections = useMemo(
     () => [
       {
-        key: 'design' as const,
-        badge: 'Graphic Design',
-        title: 'Design Resources',
-        subtitle: 'Editable AI, EPS, PSD Files, Calendars & Poster Designs',
-        icon: Palette,
+        key: 'featured' as const,
+        badge: "Editor's Pick",
+        title: 'Featured Design Resources',
+        subtitle: 'Hand-picked quality editable files, posters & templates for your projects',
+        icon: Sparkles,
         iconBoxClass: 'bg-purple-100 text-[#7a00ea] border-purple-200',
         badgeTextClass: 'text-[#7a00ea]',
         linkClass: 'text-[#7a00ea] hover:text-[#5b00b8]',
         link: '/shop?productType=design',
         linkLabel: 'View All Design Resources',
-        items: designProducts,
+        items: featuredDesignAssets,
+        maxItems: 4,
       },
       {
-        key: 'software' as const,
-        badge: 'Software Collection',
-        title: 'Software & PC Tools',
-        subtitle: 'Verified editing suites, creative software & Windows utilities',
-        icon: Monitor,
-        iconBoxClass: 'bg-sky-100 text-sky-600 border-sky-200',
-        badgeTextClass: 'text-sky-600',
-        linkClass: 'text-sky-600 hover:text-sky-700',
-        link: '/shop?productType=software',
-        linkLabel: 'View All Software',
-        items: softwareProducts,
-      },
-      {
-        key: 'game' as const,
-        badge: 'Gaming Zone',
-        title: 'PC Games Collection',
-        subtitle: 'Tested offline PC games, repacks & simulator titles',
-        icon: Gamepad2,
+        key: 'all_latest' as const,
+        badge: 'Fresh Drops',
+        title: 'Latest Design Resources',
+        subtitle: 'Editable AI, EPS, PSD Files, Calendars, Posters, PNG Packs & Brushes',
+        icon: Palette,
         iconBoxClass: 'bg-indigo-100 text-indigo-600 border-indigo-200',
         badgeTextClass: 'text-indigo-600',
         linkClass: 'text-indigo-600 hover:text-indigo-700',
-        link: '/shop?productType=game',
-        linkLabel: 'View All PC Games',
-        items: gameProducts,
+        link: '/shop?productType=design',
+        linkLabel: 'View All Design Resources',
+        items: allDesignAssets,
+        maxItems: 12,
       },
       {
-        key: 'templates' as const,
-        badge: 'Templates & Bundles',
-        title: 'Templates',
-        subtitle: 'Creative Templates, PNG Packs & Photoshop Brushes',
-        icon: Layers,
-        iconBoxClass: 'bg-amber-100 text-amber-600 border-amber-200',
-        badgeTextClass: 'text-amber-600',
-        linkClass: 'text-amber-600 hover:text-amber-700',
-        link: '/shop?productType=templates',
-        linkLabel: 'View All Templates',
-        items: templateProducts,
+        key: 'free' as const,
+        badge: '100% Free',
+        title: 'Free Design Resources',
+        subtitle: 'Download free editable graphics, PNG packs & Photoshop brushes',
+        icon: Gift,
+        iconBoxClass: 'bg-emerald-100 text-emerald-600 border-emerald-200',
+        badgeTextClass: 'text-emerald-600',
+        linkClass: 'text-emerald-600 hover:text-emerald-700',
+        link: '/shop?type=free',
+        linkLabel: 'View All Free Resources',
+        items: freeDesignAssets,
+        maxItems: 4,
       },
     ],
-    [designProducts, softwareProducts, gameProducts, templateProducts]
+    [featuredDesignAssets, allDesignAssets, freeDesignAssets]
   );
 
   const visibleSections =
     activeAssetTab === 'all'
       ? assetSections.filter((s) => s.items.length > 0)
-      : activeAssetTab === 'free'
+      : activeAssetTab === 'featured'
+      ? assetSections.filter((s) => s.key === 'featured')
+      : activeAssetTab === 'templates'
       ? [
           {
-            key: 'free' as const,
-            badge: '100% Free',
-            title: 'Free Digital Assets',
-            subtitle: 'Claim free design files, software & PC games directly',
-            icon: Gift,
-            iconBoxClass: 'bg-emerald-100 text-emerald-600 border-emerald-200',
-            badgeTextClass: 'text-emerald-600',
-            linkClass: 'text-emerald-600 hover:text-emerald-700',
-            link: '/shop?type=free',
-            linkLabel: 'View All Free Items',
-            items: freeProducts,
+            key: 'templates' as const,
+            badge: 'Templates & Bundles',
+            title: 'Templates & Brushes',
+            subtitle: 'Creative Templates, PNG Packs & Photoshop Brushes',
+            icon: Layers,
+            iconBoxClass: 'bg-amber-100 text-amber-600 border-amber-200',
+            badgeTextClass: 'text-amber-600',
+            linkClass: 'text-amber-600 hover:text-amber-700',
+            link: '/shop?productType=templates',
+            linkLabel: 'View All Templates',
+            items: templateAssets,
+            maxItems: templateAssets.length,
           },
         ]
-      : assetSections.filter((s) => s.key === activeAssetTab);
+      : assetSections.filter((s) => s.key === 'free');
 
   const filterTabs = [
-    { id: 'all' as const, label: 'All Assets', shortLabel: 'All Assets', count: allProducts.length, icon: LayoutGrid },
-    { id: 'design' as const, label: 'Design Resources', shortLabel: 'Design', count: designProducts.length, icon: Palette },
-    { id: 'software' as const, label: 'Software & Tools', shortLabel: 'Software', count: softwareProducts.length, icon: Monitor },
-    { id: 'game' as const, label: 'PC Games', shortLabel: 'PC Games', count: gameProducts.length, icon: Gamepad2 },
-    ...(templateProducts.length > 0
-      ? [{ id: 'templates' as const, label: 'Templates', shortLabel: 'Templates', count: templateProducts.length, icon: Layers }]
+    { id: 'all' as const, label: 'All Design Assets', count: allDesignAssets.length, icon: LayoutGrid },
+    { id: 'featured' as const, label: 'Featured Picks', count: featuredDesignAssets.length, icon: Sparkles },
+    ...(templateAssets.length > 0
+      ? [{ id: 'templates' as const, label: 'Templates & Brushes', count: templateAssets.length, icon: Layers }]
       : []),
-    { id: 'free' as const, label: 'Free Assets', shortLabel: 'Free', count: freeProducts.length, icon: Gift },
+    { id: 'free' as const, label: 'Free Resources', count: freeDesignAssets.length, icon: Gift },
   ];
 
   return (
@@ -926,7 +909,7 @@ export const HomePage: React.FC = () => {
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
-                    {(activeAssetTab === 'all' ? section.items.slice(0, 4) : section.items).map((p) => (
+                    {(activeAssetTab === 'all' ? section.items.slice(0, section.maxItems ?? 4) : section.items).map((p) => (
                       <ProductCard key={p.id} product={p} />
                     ))}
                   </div>
