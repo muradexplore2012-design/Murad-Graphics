@@ -669,53 +669,6 @@ export const HomePage: React.FC = () => {
       {/* ================= ORGANIZED ASSET MARKETPLACE SECTIONS ================= */}
       <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
 
-        {/* Slim Back-and-Forth Scrolling Asset Type Bar (Start -> End pause -> Back to Start) */}
-        <section className="relative bg-white/95 rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden asset-marquee-wrap py-2 px-2.5 sm:px-3.5">
-          <div ref={assetContainerRef} className="overflow-hidden w-full">
-            <div
-              ref={assetTrackRef}
-              style={{ '--travel-x': `${assetTravelX}px` } as React.CSSProperties}
-              className="animate-asset-pingpong items-center gap-2 sm:gap-2.5 whitespace-nowrap"
-            >
-              {filterTabs.map((tab) => {
-                const Icon = tab.icon;
-                const isActive = activeAssetTab === tab.id;
-                const isFreeTab = tab.id === 'free';
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveAssetTab(tab.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] sm:text-xs font-bold border transition-all duration-200 cursor-pointer active:scale-95 shrink-0 ${
-                      isActive
-                        ? isFreeTab
-                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                          : 'bg-gradient-to-r from-[#7a00ea] to-indigo-600 text-white border-transparent shadow-xs shadow-purple-500/20'
-                        : isFreeTab
-                        ? 'bg-emerald-50/90 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                        : 'bg-slate-50/90 text-slate-700 border-slate-200/90 hover:border-purple-300 hover:bg-purple-50/40'
-                    }`}
-                  >
-                    <Icon className={`w-3.5 h-3.5 shrink-0 ${
-                      isActive ? 'text-white' : isFreeTab ? 'text-emerald-600' : 'text-[#7a00ea]'
-                    }`} />
-                    <span>{tab.label}</span>
-                    <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold shrink-0 ${
-                      isActive
-                        ? 'bg-white/20 text-white'
-                        : isFreeTab
-                        ? 'bg-white text-emerald-700 border border-emerald-200/70'
-                        : 'bg-white text-slate-500 border border-slate-200/80'
-                    }`}>
-                      {tab.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
         {/* Loading / Empty / Separated Asset Sections */}
         {loading ? (
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-5">
