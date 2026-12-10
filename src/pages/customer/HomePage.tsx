@@ -470,129 +470,34 @@ export const HomePage: React.FC = () => {
   return (
     <div className="space-y-8 sm:space-y-12 pb-16 sm:pb-20">
       
-      {/* ================= HERO SECTION (FULL-WIDTH GRAPHIC SLIDER) ================= */}
-      <section className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-5">
-        <div
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          className="relative w-full aspect-[1024/400] sm:aspect-[1024/360] lg:max-h-[380px] min-h-[155px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border border-slate-200/80 bg-slate-950 group"
-        >
-          {/* Empty / Loading Skeleton */}
-          {sliderBanners.length === 0 && (
-            <div className="w-full h-full bg-slate-900/90 animate-pulse flex items-center justify-center">
-              <div className="w-10 h-10 rounded-2xl bg-slate-800/80 animate-pulse" />
+      {/* ================= MOBILE VIEW: TRUST BADGES BAR ================= */}
+      <section className="lg:hidden max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 pt-3">
+        <div className="grid grid-cols-3 py-2.5 sm:py-3 px-1 sm:px-4 rounded-2xl bg-white border border-purple-100/70 shadow-xs divide-x divide-slate-100">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
+            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
             </div>
-          )}
+            <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
+              100% Genuine
+            </span>
+          </div>
 
-          {/* Slider Slides with Smooth Fade/Slide */}
-          {sliderBanners.map((slide, index) => {
-            const isActive = index === currentSlide;
-            const isExternal = slide.ctaLink?.startsWith('http');
-            return (
-              <div
-                key={slide.id}
-                className={`absolute inset-0 w-full h-full transition-all duration-700 ease-in-out ${
-                  isActive
-                    ? 'opacity-100 scale-100 pointer-events-auto z-10'
-                    : 'opacity-0 scale-105 pointer-events-none z-0'
-                }`}
-              >
-                {isExternal ? (
-                  <a href={slide.ctaLink} target="_blank" rel="noopener noreferrer" className="block w-full h-full overflow-hidden">
-                    <img
-                      src={slide.imageUrl}
-                      alt={slide.title || 'Vyrqonix Banner'}
-                      loading={index === 0 ? "eager" : "lazy"}
-                      decoding="async"
-                      className={`w-full h-full object-cover object-center transition-transform duration-500 ease-out ${slide.enableHoverZoom ? 'group-hover:scale-[1.018]' : 'scale-100'}`}
-                    />
-                  </a>
-                ) : (
-                  <Link to={slide.ctaLink || '/shop'} className="block w-full h-full overflow-hidden">
-                    <img
-                      src={slide.imageUrl}
-                      alt={slide.title || 'Vyrqonix Banner'}
-                      loading={index === 0 ? "eager" : "lazy"}
-                      decoding="async"
-                      className={`w-full h-full object-cover object-center transition-transform duration-500 ease-out ${slide.enableHoverZoom ? 'group-hover:scale-[1.018]' : 'scale-100'}`}
-                    />
-                  </Link>
-                )}
-              </div>
-            );
-          })}
-
-          {/* Navigation Arrows for Slider (Desktop only; hidden on mobile touch devices) */}
-          {sliderBanners.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={handlePrevSlide}
-                className="hidden md:flex absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur-md items-center justify-center transition-all opacity-0 group-hover:opacity-100 active:scale-95 shadow-md"
-                aria-label="Previous Slide"
-              >
-                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleNextSlide}
-                className="hidden md:flex absolute right-2.5 sm:right-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur-md items-center justify-center transition-all opacity-0 group-hover:opacity-100 active:scale-95 shadow-md"
-                aria-label="Next Slide"
-              >
-                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-              </button>
-
-              {/* Pure Micro Dot indicators */}
-              <div className="absolute bottom-2 sm:bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 sm:gap-1.5">
-                {sliderBanners.map((_, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => setCurrentSlide(i)}
-                    className={`w-1.5 h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                      i === currentSlide
-                        ? 'bg-white shadow-[0_0_6px_rgba(255,255,255,0.9)] scale-125'
-                        : 'bg-white/40 hover:bg-white/80'
-                    }`}
-                    aria-label={`Go to slide ${i + 1}`}
-                  />
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* ================= MOBILE VIEW: TRUST BADGES BAR ================= */}
-        <div className="lg:hidden mt-3 sm:mt-4 mb-1">
-          <div className="grid grid-cols-3 py-2.5 sm:py-3 px-1 sm:px-4 rounded-2xl bg-white border border-purple-100/70 shadow-xs divide-x divide-slate-100">
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
-              </div>
-              <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
-                100% Genuine
-              </span>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
+            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
+              <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
             </div>
+            <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
+              Fast Delivery
+            </span>
+          </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
-                <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
-              </div>
-              <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
-                Fast Delivery
-              </span>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
+            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
+              <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
             </div>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
-                <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
-              </div>
-              <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
-                Live Support
-              </span>
-            </div>
+            <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
+              Live Support
+            </span>
           </div>
         </div>
       </section>
