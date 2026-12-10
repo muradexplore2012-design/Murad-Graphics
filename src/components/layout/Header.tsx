@@ -225,7 +225,7 @@ export const Header: React.FC = () => {
             <img
               src="/pixzen-logo.jpg"
               alt="Pixzen BD"
-              className="h-9 sm:h-11 w-auto object-contain rounded-lg transition-transform duration-200 group-hover:scale-105"
+              className="h-14 sm:h-16 md:h-[72px] w-auto object-contain -my-2.5 transition-transform duration-200 group-hover:scale-105"
             />
           </Link>
 
@@ -299,7 +299,7 @@ export const Header: React.FC = () => {
             <img
               src="/pixzen-logo.jpg"
               alt="Pixzen BD"
-              className="h-8 w-auto object-contain rounded-md"
+              className="h-11 sm:h-12 w-auto object-contain -my-1.5"
             />
           </Link>
 
