@@ -470,200 +470,103 @@ export const HomePage: React.FC = () => {
   return (
     <div className="space-y-8 sm:space-y-12 pb-16 sm:pb-20">
       
-      {/* ================= HERO SECTION (CLEAN SPLIT HERO: BRAND CARD + SLIDER) ================= */}
-      <section className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+      {/* ================= HERO SECTION (COMPACT MINIMAL HERO) ================= */}
+      <section className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-5">
+        <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-[#4c1d95] text-white px-5 py-5 sm:px-8 sm:py-6 shadow-md border border-purple-500/20">
+          {/* Subtle ambient glow */}
+          <div className="pointer-events-none absolute -top-20 right-1/4 w-56 h-56 rounded-full bg-[#7a00ea]/30 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 -left-10 w-48 h-48 rounded-full bg-cyan-500/20 blur-3xl" />
 
-          {/* ================= LEFT: VYRQONIX BRANDED SPLIT HERO CARD ================= */}
-          <div className="lg:col-span-5 flex">
-            <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-br from-[#0f172a] via-[#1e1b4b] to-[#4c1d95] text-white p-5 sm:p-7 flex flex-col justify-between shadow-md border border-purple-500/20">
-              {/* Subtle ambient glow */}
-              <div className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[#7a00ea]/30 blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-16 -left-12 w-44 h-44 rounded-full bg-cyan-500/20 blur-3xl" />
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-6">
+            {/* Left: Concise Headline & Primary CTA */}
+            <div className="space-y-2.5 max-w-2xl">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-purple-100 w-fit">
+                <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
+                <span>Vyrqonix Design Marketplace</span>
+              </div>
 
-              <div className="relative z-10 space-y-3 sm:space-y-4">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-[11px] sm:text-xs font-semibold text-purple-100 w-fit">
-                  <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
-                  <span>Design Resources &amp; Templates</span>
-                </div>
+              <h1 className="text-lg sm:text-2xl font-extrabold leading-snug tracking-tight text-white">
+                Premium Design Resources, Editable Templates &amp; Brushes
+              </h1>
 
-                <h1 className="text-xl sm:text-2xl xl:text-[28px] font-extrabold leading-tight tracking-tight text-white">
-                  Premium Graphic Assets &amp; Editable Templates
-                </h1>
+              <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+                <Link
+                  to="/shop"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#7a00ea] hover:bg-[#6600c4] text-white text-xs sm:text-sm font-bold shadow-md shadow-purple-950/40 transition-all active:scale-95"
+                >
+                  <span>Browse All Resources</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/shop?price=free"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-semibold transition-all active:scale-95"
+                >
+                  <span>Free Downloads</span>
+                </Link>
+              </div>
+            </div>
 
-                <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed max-w-md">
-                  Download ready-to-use AI, PSD, EPS templates, PNG packs, and Photoshop brushes with instant access.
+            {/* Right: 2 Compact Highlight Cards */}
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:w-[380px] xl:w-[420px] shrink-0">
+              <Link
+                to="/shop?price=free"
+                className="group rounded-xl sm:rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 p-3 sm:p-3.5 backdrop-blur-sm transition-all flex flex-col justify-between"
+              >
+                <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  Free Assets
+                </span>
+                <p className="mt-1.5 text-xs sm:text-sm font-bold text-white group-hover:text-cyan-200 transition-colors">
+                  PNG Packs &amp; Brushes
                 </p>
+              </Link>
 
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                  <Link
-                    to="/shop"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#7a00ea] hover:bg-[#6600c4] text-white text-xs sm:text-sm font-bold shadow-lg shadow-purple-900/40 transition-all active:scale-95"
-                  >
-                    <span>Explore Resources</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                  <Link
-                    to="/shop?price=free"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-semibold backdrop-blur-sm transition-all active:scale-95"
-                  >
-                    <span>Free Downloads</span>
-                  </Link>
-                </div>
-              </div>
-
-              {/* Bottom Trust Points */}
-              <div className="relative z-10 mt-5 pt-3.5 border-t border-white/10 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] sm:text-xs font-medium text-purple-100/90">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  Instant Download
+              <Link
+                to="/shop?category=software"
+                className="group rounded-xl sm:rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 p-3 sm:p-3.5 backdrop-blur-sm transition-all flex flex-col justify-between"
+              >
+                <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Tools &amp; Games
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
-                  AI / PSD / EPS
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-purple-300 shrink-0" />
-                  bKash &amp; Nagad
-                </span>
-              </div>
+                <p className="mt-1.5 text-xs sm:text-sm font-bold text-white group-hover:text-purple-200 transition-colors">
+                  Software &amp; PC Games
+                </p>
+              </Link>
             </div>
           </div>
+        </div>
 
-          {/* ================= RIGHT: MAIN HERO SLIDER ================= */}
-          <div className="lg:col-span-7 flex">
-            <div 
-              onTouchStart={handleTouchStart}
-              onTouchMove={handleTouchMove}
-              onTouchEnd={handleTouchEnd}
-              className="relative w-full aspect-[1024/440] lg:aspect-auto lg:min-h-[280px] min-h-[155px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border border-slate-200/80 bg-slate-950 group"
-            >
-              
-              {/* Empty / Loading Skeleton */}
-              {sliderBanners.length === 0 && (
-                <div className="w-full h-full bg-slate-900/90 animate-pulse flex items-center justify-center">
-                  <div className="w-10 h-10 rounded-2xl bg-slate-800/80 animate-pulse" />
-                </div>
-              )}
+        {/* ================= MOBILE VIEW: TRUST BADGES BAR ================= */}
+        <div className="lg:hidden mt-3 sm:mt-4 mb-1">
+          <div className="grid grid-cols-3 py-2.5 sm:py-3 px-1 sm:px-4 rounded-2xl bg-white border border-purple-100/70 shadow-xs divide-x divide-slate-100">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
+              </div>
+              <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
+                100% Genuine
+              </span>
+            </div>
 
-              {/* Slider Slides with Smooth Fade/Slide */}
-              {sliderBanners.map((slide, index) => {
-                const isActive = index === currentSlide;
-                const isExternal = slide.ctaLink?.startsWith('http');
-                return (
-                  <div
-                    key={slide.id}
-                    className={`absolute inset-0 w-full h-full transition-all duration-700 ease-in-out ${
-                      isActive 
-                        ? 'opacity-100 scale-100 pointer-events-auto z-10' 
-                        : 'opacity-0 scale-105 pointer-events-none z-0'
-                    }`}
-                  >
-                    {isExternal ? (
-                      <a href={slide.ctaLink} target="_blank" rel="noopener noreferrer" className="block w-full h-full overflow-hidden">
-                        <img
-                          src={slide.imageUrl}
-                          alt={slide.title || 'Vyrqonix Banner'}
-                          loading={index === 0 ? "eager" : "lazy"}
-                          decoding="async"
-                          className={`w-full h-full object-cover object-center transition-transform duration-500 ease-out ${slide.enableHoverZoom ? 'group-hover:scale-[1.018]' : 'scale-100'}`}
-                        />
-                      </a>
-                    ) : (
-                      <Link to={slide.ctaLink || '/shop'} className="block w-full h-full overflow-hidden">
-                        <img
-                          src={slide.imageUrl}
-                          alt={slide.title || 'Vyrqonix Banner'}
-                          loading={index === 0 ? "eager" : "lazy"}
-                          decoding="async"
-                          className={`w-full h-full object-cover object-center transition-transform duration-500 ease-out ${slide.enableHoverZoom ? 'group-hover:scale-[1.018]' : 'scale-100'}`}
-                        />
-                      </Link>
-                    )}
-                  </div>
-                );
-              })}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
+                <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
+              </div>
+              <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
+                Fast Delivery
+              </span>
+            </div>
 
-              {/* Navigation Arrows for Slider (Desktop only; hidden on mobile touch devices) */}
-              {sliderBanners.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={handlePrevSlide}
-                    className="hidden md:flex absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur-md items-center justify-center transition-all opacity-0 group-hover:opacity-100 active:scale-95 shadow-md"
-                    aria-label="Previous Slide"
-                  >
-                    <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleNextSlide}
-                    className="hidden md:flex absolute right-2.5 sm:right-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur-md items-center justify-center transition-all opacity-0 group-hover:opacity-100 active:scale-95 shadow-md"
-                    aria-label="Next Slide"
-                  >
-                    <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </button>
-
-                  {/* Pure Micro Dot indicators - Lower down and smaller */}
-                  <div className="absolute bottom-1.5 sm:bottom-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 sm:gap-1.5">
-                    {sliderBanners.map((_, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => setCurrentSlide(i)}
-                        className={`w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                          i === currentSlide
-                            ? 'bg-white shadow-[0_0_6px_rgba(255,255,255,0.9)] scale-125'
-                            : 'bg-white/40 hover:bg-white/80'
-                        }`}
-                        aria-label={`Go to slide ${i + 1}`}
-                      />
-                    ))}
-                  </div>
-                </>
-              )}
-
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
+                <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
+              </div>
+              <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
+                Live Support
+              </span>
             </div>
           </div>
-
-          {/* ================= MOBILE VIEW: TRUST BADGES BAR ================= */}
-          <div className="lg:hidden col-span-1 mt-3 sm:mt-5 mb-1">
-            <div className="grid grid-cols-3 py-2.5 sm:py-3.5 px-1 sm:px-4 rounded-2xl bg-white border border-purple-100/70 shadow-xs divide-x divide-slate-100">
-              
-              {/* 100% Genuine */}
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
-                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
-                </div>
-                <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
-                  100% Genuine
-                </span>
-              </div>
-
-              {/* Fast Delivery */}
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
-                  <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
-                </div>
-                <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
-                  Fast Delivery
-                </span>
-              </div>
-
-              {/* Live Support */}
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
-                  <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
-                </div>
-                <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
-                  Live Support
-                </span>
-              </div>
-
-            </div>
-          </div>
-
         </div>
       </section>
 
