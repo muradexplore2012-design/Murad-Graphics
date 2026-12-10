@@ -84,7 +84,6 @@ export const AdminLayout: React.FC = () => {
     { label: 'Download Audit', path: '/admin/downloads', icon: Download },
     { label: 'Coupons', path: '/admin/coupons', icon: Tag },
     { label: 'Reviews', path: '/admin/reviews', icon: MessageSquare },
-    { label: 'Homepage Banners', path: '/admin/banners', icon: ImageIcon },
     { label: 'Footer & Social', path: '/admin/footer', icon: Globe },
     { label: 'Site Settings', path: '/admin/settings', icon: Settings },
   ];
