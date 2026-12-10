@@ -407,10 +407,11 @@ export const HomePage: React.FC = () => {
     }
   };
 
-  const { allDesignAssets, featuredDesignAssets, pureDesignResources, templateAssets, freeDesignAssets } = useMemo(() => {
+  const { allDesignAssets, featuredDesignAssets, pureDesignResources, templateAssets, paidDesignAssets, freeDesignAssets } = useMemo(() => {
     const allDesign: Product[] = [];
     const pureDesign: Product[] = [];
     const templates: Product[] = [];
+    const paidDesign: Product[] = [];
     const freeDesign: Product[] = [];
 
     allProducts.forEach((p) => {
@@ -419,6 +420,8 @@ export const HomePage: React.FC = () => {
 
       allDesign.push(p);
       if (p.isFree) freeDesign.push(p);
+      else paidDesign.push(p);
+
       if (kind === 'templates') templates.push(p);
       else pureDesign.push(p);
     });
@@ -431,6 +434,7 @@ export const HomePage: React.FC = () => {
       featuredDesignAssets: featuredList,
       pureDesignResources: pureDesign,
       templateAssets: templates,
+      paidDesignAssets: paidDesign,
       freeDesignAssets: freeDesign,
     };
   }, [allProducts]);
@@ -438,32 +442,18 @@ export const HomePage: React.FC = () => {
   const assetSections = useMemo(
     () => [
       {
-        key: 'featured' as const,
-        badge: "Editor's Pick",
-        title: 'Featured Design Resources',
-        subtitle: 'Hand-picked quality editable files, posters & templates for your projects',
+        key: 'paid' as const,
+        badge: 'Premium Assets',
+        title: 'Paid Design Resources',
+        subtitle: 'High-quality editable AI, EPS, PSD files, calendars & poster templates',
         icon: Sparkles,
         iconBoxClass: 'bg-purple-100 text-[#7a00ea] border-purple-200',
         badgeTextClass: 'text-[#7a00ea]',
         linkClass: 'text-[#7a00ea] hover:text-[#5b00b8]',
         link: '/shop?productType=design',
-        linkLabel: 'View All Design Resources',
-        items: featuredDesignAssets,
-        maxItems: 4,
-      },
-      {
-        key: 'all_latest' as const,
-        badge: 'Fresh Drops',
-        title: 'Latest Design Resources',
-        subtitle: 'Editable AI, EPS, PSD Files, Calendars, Posters, PNG Packs & Brushes',
-        icon: Palette,
-        iconBoxClass: 'bg-indigo-100 text-indigo-600 border-indigo-200',
-        badgeTextClass: 'text-indigo-600',
-        linkClass: 'text-indigo-600 hover:text-indigo-700',
-        link: '/shop?productType=design',
-        linkLabel: 'View All Design Resources',
-        items: allDesignAssets,
-        maxItems: 12,
+        linkLabel: 'View All Paid Resources',
+        items: paidDesignAssets,
+        maxItems: 8,
       },
       {
         key: 'free' as const,
@@ -477,35 +467,13 @@ export const HomePage: React.FC = () => {
         link: '/shop?type=free',
         linkLabel: 'View All Free Resources',
         items: freeDesignAssets,
-        maxItems: 4,
+        maxItems: 8,
       },
     ],
-    [featuredDesignAssets, allDesignAssets, freeDesignAssets]
+    [paidDesignAssets, freeDesignAssets]
   );
 
-  const visibleSections =
-    activeAssetTab === 'all'
-      ? assetSections.filter((s) => s.items.length > 0)
-      : activeAssetTab === 'featured'
-      ? assetSections.filter((s) => s.key === 'featured')
-      : activeAssetTab === 'templates'
-      ? [
-          {
-            key: 'templates' as const,
-            badge: 'Templates & Bundles',
-            title: 'Templates & Brushes',
-            subtitle: 'Creative Templates, PNG Packs & Photoshop Brushes',
-            icon: Layers,
-            iconBoxClass: 'bg-amber-100 text-amber-600 border-amber-200',
-            badgeTextClass: 'text-amber-600',
-            linkClass: 'text-amber-600 hover:text-amber-700',
-            link: '/shop?productType=templates',
-            linkLabel: 'View All Templates',
-            items: templateAssets,
-            maxItems: templateAssets.length,
-          },
-        ]
-      : assetSections.filter((s) => s.key === 'free');
+  const visibleSections = assetSections.filter((s) => s.items.length > 0);
 
   const filterTabs = [
     { id: 'all' as const, label: 'All Design Assets', count: allDesignAssets.length, icon: LayoutGrid },
