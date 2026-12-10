@@ -100,6 +100,7 @@ export const ProductDetailPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'description' | 'additional' | 'reviews'>('description');
   const [isZoomOpen, setIsZoomOpen] = useState<boolean>(false);
   const [isHoverZoom, setIsHoverZoom] = useState<boolean>(false);
+  const [isNonStandardRatio, setIsNonStandardRatio] = useState<boolean>(false);
   const [zoomOrigin, setZoomOrigin] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
   const [modalZoomed, setModalZoomed] = useState<boolean>(false);
 
@@ -428,14 +429,28 @@ export const ProductDetailPage: React.FC = () => {
             }}
             className="relative group rounded-3xl border border-slate-200/90 overflow-hidden bg-white shadow-sm aspect-[4/3] w-full flex items-center justify-center cursor-zoom-in select-none"
           >
+            {isNonStandardRatio && (
+              <img
+                src={selectedImage}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-75 pointer-events-none"
+              />
+            )}
             <img
               src={selectedImage}
               alt={product.name}
+              onLoad={(e) => {
+                const { naturalWidth, naturalHeight } = e.currentTarget;
+                if (naturalWidth && naturalHeight) {
+                  setIsNonStandardRatio(Math.abs(naturalWidth / naturalHeight - 4 / 3) > 0.08);
+                }
+              }}
               style={{
                 transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
                 transform: isHoverZoom ? 'scale(1.85)' : 'scale(1)',
               }}
-              className="w-full h-full object-cover transition-transform duration-150 ease-out pointer-events-none"
+              className={`relative z-10 w-full h-full ${isNonStandardRatio ? 'object-contain' : 'object-cover'} transition-transform duration-150 ease-out pointer-events-none`}
             />
 
             {product.isFree && Boolean(product.showFreeBadge) && (

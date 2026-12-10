@@ -13,6 +13,7 @@ interface ProductCardProps {
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
+  const [isNonStandardRatio, setIsNonStandardRatio] = useState(false);
   const navigate = useNavigate();
   const { user } = useAuth();
   const { addToCart, isInCart } = useCart();
@@ -59,15 +60,29 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   return (
     <div className="group bg-white rounded-2xl border border-slate-200/90 hover:border-purple-400/80 shadow-xs hover:shadow-[0_14px_32px_-10px_rgba(124,58,237,0.2)] transition-all duration-300 flex flex-col justify-between overflow-hidden relative">
 
-      {/* 1. Thumbnail Container (Full 1:1 Square, clean unblocked artwork) */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-900">
-        <Link to={productLink} className="block w-full h-full">
+      {/* 1. Thumbnail Container (4:3; auto-blurs sides if non-4:3 like 1080x1080) */}
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-white">
+        <Link to={productLink} className="block w-full h-full relative">
+          {isNonStandardRatio && (
+            <img
+              src={product.thumbnail || '/logo.png'}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-75 pointer-events-none"
+            />
+          )}
           <img
             src={product.thumbnail || '/logo.png'}
             alt={product.name}
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+            onLoad={(e) => {
+              const { naturalWidth, naturalHeight } = e.currentTarget;
+              if (naturalWidth && naturalHeight) {
+                setIsNonStandardRatio(Math.abs(naturalWidth / naturalHeight - 4 / 3) > 0.08);
+              }
+            }}
+            className={`relative z-10 w-full h-full ${isNonStandardRatio ? 'object-contain' : 'object-cover'} object-center group-hover:scale-105 transition-transform duration-500`}
           />
         </Link>
 
