@@ -247,6 +247,9 @@ export interface SiteSettings {
   seoKeywords?: string;
   googleVerification?: string;
   allProductsImage?: string;
+  heroTitlePrefix?: string;
+  heroTitleHighlight?: string;
+  heroSubtitle?: string;
   phone: string;
   email: string;
   address: string;

@@ -337,6 +337,61 @@ export const AdminSettingsPage: React.FC = () => {
                 </p>
               </div>
 
+              <div className="md:col-span-2 p-4 rounded-2xl bg-purple-50/50 border border-purple-200/70 space-y-4">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-purple-700">
+                    Homepage Hero Text (হোমপেজের উপরের বড় লেখা)
+                  </h3>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    হোমপেজের একদম উপরের হেডলাইন এবং সাবটাইটেল এখান থেকে পরিবর্তন করতে পারবেন।
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="font-semibold block mb-1 text-slate-800 text-xs">
+                      Hero Headline (প্রথম অংশ)
+                    </label>
+                    <input
+                      type="text"
+                      value={settings.heroTitlePrefix ?? "Bangladesh's Premier"}
+                      placeholder="Bangladesh's Premier"
+                      onChange={(e) => setSettings({ ...settings, heroTitlePrefix: e.target.value })}
+                      className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-semibold block mb-1 text-slate-800 text-xs">
+                      Hero Highlight Text (রঙিন অংশ)
+                    </label>
+                    <input
+                      type="text"
+                      value={settings.heroTitleHighlight ?? 'Digital Asset Marketplace'}
+                      placeholder="Digital Asset Marketplace"
+                      onChange={(e) => setSettings({ ...settings, heroTitleHighlight: e.target.value })}
+                      className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="font-semibold block mb-1 text-slate-800 text-xs">
+                    Hero Subtitle (নিচের বিবরণ)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={
+                      settings.heroSubtitle ??
+                      'Download high-quality graphics, editable AI, PSD & EPS templates, PNG packs, and Photoshop brushes with instant access.'
+                    }
+                    placeholder="Download high-quality graphics, editable AI, PSD & EPS templates, PNG packs, and Photoshop brushes with instant access."
+                    onChange={(e) => setSettings({ ...settings, heroSubtitle: e.target.value })}
+                    className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+                  />
+                </div>
+              </div>
+
               
 
               <div>

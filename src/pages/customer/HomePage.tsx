@@ -92,6 +92,28 @@ export const HomePage: React.FC = () => {
     } catch {}
     return '/categories/all-products.png';
   });
+
+  const [heroText, setHeroText] = useState(() => {
+    try {
+      const saved = localStorage.getItem('mg_site_settings_cache');
+      if (saved) {
+        const s = JSON.parse(saved);
+        return {
+          prefix: s.heroTitlePrefix || "Bangladesh's Premier",
+          highlight: s.heroTitleHighlight || 'Digital Asset Marketplace',
+          subtitle:
+            s.heroSubtitle ||
+            'Download high-quality graphics, editable AI, PSD & EPS templates, PNG packs, and Photoshop brushes with instant access.',
+        };
+      }
+    } catch {}
+    return {
+      prefix: "Bangladesh's Premier",
+      highlight: 'Digital Asset Marketplace',
+      subtitle:
+        'Download high-quality graphics, editable AI, PSD & EPS templates, PNG packs, and Photoshop brushes with instant access.',
+    };
+  });
   const [loading, setLoading] = useState<boolean>(() => {
     try {
       const saved = sessionStorage.getItem('mg_cache_home_products') || localStorage.getItem('mg_cache_home_products') || sessionStorage.getItem('mg_cache_home_featured');
@@ -123,6 +145,15 @@ export const HomePage: React.FC = () => {
     const handleSettingsUpdate = (e: any) => {
       if (e.detail?.allProductsImage) {
         setAllProductsCardImage(e.detail.allProductsImage);
+      }
+      if (e.detail) {
+        setHeroText({
+          prefix: e.detail.heroTitlePrefix || "Bangladesh's Premier",
+          highlight: e.detail.heroTitleHighlight || 'Digital Asset Marketplace',
+          subtitle:
+            e.detail.heroSubtitle ||
+            'Download high-quality graphics, editable AI, PSD & EPS templates, PNG packs, and Photoshop brushes with instant access.',
+        });
       }
     };
     window.addEventListener('mg_site_settings_updated', handleSettingsUpdate);
@@ -213,6 +244,15 @@ export const HomePage: React.FC = () => {
 
         if (siteSet?.allProductsImage) {
           setAllProductsCardImage(siteSet.allProductsImage);
+        }
+        if (siteSet) {
+          setHeroText({
+            prefix: siteSet.heroTitlePrefix || "Bangladesh's Premier",
+            highlight: siteSet.heroTitleHighlight || 'Digital Asset Marketplace',
+            subtitle:
+              siteSet.heroSubtitle ||
+              'Download high-quality graphics, editable AI, PSD & EPS templates, PNG packs, and Photoshop brushes with instant access.',
+          });
         }
 
         const sortedProducts = [...activeProducts].sort((a, b) => {
@@ -496,14 +536,14 @@ export const HomePage: React.FC = () => {
 
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
-            Bangladesh&apos;s Premier{' '}
+            {heroText.prefix}{' '}
             <span className="bg-gradient-to-r from-[#7a00ea] via-purple-600 to-cyan-500 bg-clip-text text-transparent">
-              Digital Asset Marketplace
+              {heroText.highlight}
             </span>
           </h1>
 
           <p className="mt-3 sm:mt-4 text-sm sm:text-base lg:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Download high-quality graphics, editable AI, PSD &amp; EPS templates, PNG packs, and Photoshop brushes with instant access.
+            {heroText.subtitle}
           </p>
 
           {/* Centered Pill Search Bar */}
