@@ -34,13 +34,8 @@ const DASHBOARD_CACHE_KEY = 'mg_admin_dashboard_metrics_cache_v1';
 
 const getCachedDashboardStats = (): CachedDashboardStats | null => {
   try {
-    const saved = localStorage.getItem(DASHBOARD_CACHE_KEY);
-    if (saved) {
-      return JSON.parse(saved);
-    }
-  } catch (e) {
-    console.error("Dashboard cache read error:", e);
-  }
+    localStorage.removeItem(DASHBOARD_CACHE_KEY);
+  } catch {}
   return null;
 };
 
