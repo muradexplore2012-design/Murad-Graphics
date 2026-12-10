@@ -426,15 +426,8 @@ export const ProductDetailPage: React.FC = () => {
               setIsHoverZoom(false);
               setZoomOrigin({ x: 50, y: 50 });
             }}
-            className="relative group rounded-3xl border border-slate-200/90 overflow-hidden bg-slate-900 shadow-sm aspect-[4/3] w-full flex items-center justify-center cursor-zoom-in select-none"
+            className="relative group rounded-3xl border border-slate-200/90 overflow-hidden bg-white shadow-sm aspect-[4/3] w-full flex items-center justify-center cursor-zoom-in select-none"
           >
-            {/* Automatic blurred background for non-4:3 (e.g. 1080x1080) posters */}
-            <img
-              src={selectedImage}
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-75 pointer-events-none"
-            />
             <img
               src={selectedImage}
               alt={product.name}
@@ -442,7 +435,7 @@ export const ProductDetailPage: React.FC = () => {
                 transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
                 transform: isHoverZoom ? 'scale(1.85)' : 'scale(1)',
               }}
-              className="relative z-10 w-full h-full object-contain transition-transform duration-150 ease-out pointer-events-none"
+              className="w-full h-full object-cover transition-transform duration-150 ease-out pointer-events-none"
             />
 
             {product.isFree && Boolean(product.showFreeBadge) && (
