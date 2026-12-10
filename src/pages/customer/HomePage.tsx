@@ -597,15 +597,14 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ================= CATEGORIES SECTION (CAROUSEL SLIDER WITH OVERFLOW-ONLY ARROWS) ================= */}
+      {/* ================= CATEGORIES SECTION (CLEAN MINIMAL PILL STRIP) ================= */}
       {categories.length > 0 && (
-        <section className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Section Header: Collections */}
-          <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-            <h2 className="text-xs sm:text-sm font-bold text-purple-600 uppercase tracking-widest flex items-center gap-1.5">
-              <Layers className="w-4 h-4" /> Collections
+        <section className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-2">
+          <div className="flex items-center justify-between mb-2.5">
+            <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-[#7a00ea]" /> Browse Categories
             </h2>
-            <Link to="/shop" className="text-xs sm:text-sm font-semibold text-purple-600 hover:text-purple-700 flex items-center gap-1 group">
+            <Link to="/shop" className="text-xs font-semibold text-[#7a00ea] hover:text-purple-700 flex items-center gap-1 group">
               View All <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
@@ -616,61 +615,38 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => scrollCategories('left')}
-                className="hidden sm:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/95 hover:bg-purple-600 text-white border border-white/30 backdrop-blur-md items-center justify-center shadow-xl transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer"
+                className="hidden sm:flex absolute -left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white hover:bg-purple-50 text-slate-700 border border-slate-200 items-center justify-center shadow-md transition-all cursor-pointer"
                 aria-label="Previous Category"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-4 h-4" />
               </button>
             )}
 
-            {/* Scrollable Categories Row */}
+            {/* Clean Minimal Category Chips */}
             <div
               ref={categoriesScrollRef}
-              className="flex items-center gap-2.5 sm:gap-4 overflow-x-auto no-scrollbar scroll-smooth px-0.5 py-1 sm:py-2.5 touch-pan-x overscroll-x-contain"
+              className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar scroll-smooth py-1 touch-pan-x overscroll-x-contain"
             >
-              {/* All Products First Card */}
               <Link
                 to="/shop"
-                className="shrink-0 w-28 sm:w-44 md:w-48 lg:w-52 aspect-[4/3] rounded-xl sm:rounded-2xl lg:rounded-3xl overflow-hidden border sm:border-2 border-purple-500/50 hover:border-purple-400 shadow-sm sm:shadow-[0_0_18px_rgba(147,51,234,0.25)] hover:shadow-[0_0_28px_rgba(168,85,247,0.55)] transition-all duration-300 hover:scale-105 active:scale-95 group/card relative bg-[#0d0524]"
+                className="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50/70 border border-slate-200/90 hover:border-[#7a00ea]/40 text-slate-700 hover:text-[#7a00ea] shadow-2xs transition-all duration-200 active:scale-95"
               >
-                <img
-                  src={allProductsCardImage || "/categories/all-products.png"}
-                  alt="All Products"
-                  className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-300"
-                />
+                <span className="w-6 h-6 rounded-lg bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                </span>
+                <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">All Products</span>
               </Link>
 
-              {/* Dynamic categories from Firestore */}
               {categories.map((cat) => (
                 <Link
                   key={cat.id}
                   to={`/category/${cat.slug}`}
-                  className="shrink-0 w-28 sm:w-44 md:w-48 lg:w-52 aspect-[4/3] rounded-xl sm:rounded-2xl lg:rounded-3xl overflow-hidden border sm:border-2 border-purple-500/50 hover:border-purple-400 shadow-sm sm:shadow-[0_0_18px_rgba(147,51,234,0.25)] hover:shadow-[0_0_28px_rgba(168,85,247,0.55)] transition-all duration-300 hover:scale-105 active:scale-95 group/card relative bg-[#0d0524]"
+                  className="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50/70 border border-slate-200/90 hover:border-[#7a00ea]/40 text-slate-700 hover:text-[#7a00ea] shadow-2xs transition-all duration-200 active:scale-95"
                 >
-                  {cat.image ? (
-                    <img 
-                      src={cat.image} 
-                      alt={cat.name} 
-                      className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-300" 
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-b from-[#1b0a38] via-[#0d0424] to-[#070114] flex flex-col justify-between p-2 sm:p-4 text-center">
-                      <div className="flex-1 w-full flex items-center justify-center min-h-0 pt-0.5">
-                        <div className="w-8 h-8 sm:w-14 sm:h-14 rounded-lg sm:rounded-2xl bg-purple-600/20 border border-purple-400/40 flex items-center justify-center text-purple-300 shadow-[0_0_16px_rgba(168,85,247,0.3)] group-hover/card:bg-purple-600 group-hover/card:text-white transition-all duration-300">
-                          <CategoryIcon icon={cat.icon} className="w-4 h-4 sm:w-7 sm:h-7" />
-                        </div>
-                      </div>
-                      <div className="w-full pb-0.5">
-                        <span className="font-bold text-[10px] sm:text-sm text-slate-100 group-hover/card:text-purple-200 transition-colors block truncate drop-shadow-sm">
-                          {cat.name}
-                        </span>
-                        <div className="relative flex items-center justify-center w-8 sm:w-16 h-0.5 sm:h-1 mx-auto mt-0.5 sm:mt-1.5 group-hover/card:w-20 transition-all duration-300">
-                          <span className="absolute inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-purple-500 to-transparent" />
-                          <span className="absolute w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-purple-300 shadow-[0_0_6px_rgba(192,132,252,1)]" />
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                  <span className="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                    <CategoryIcon icon={cat.icon} className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">{cat.name}</span>
                 </Link>
               ))}
             </div>
@@ -680,10 +656,10 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => scrollCategories('right')}
-                className="hidden sm:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/95 hover:bg-purple-600 text-white border border-white/30 backdrop-blur-md items-center justify-center shadow-xl transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer"
+                className="hidden sm:flex absolute -right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white hover:bg-purple-50 text-slate-700 border border-slate-200 items-center justify-center shadow-md transition-all cursor-pointer"
                 aria-label="Next Category"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-4 h-4" />
               </button>
             )}
           </div>
