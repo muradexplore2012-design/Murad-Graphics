@@ -60,7 +60,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     <div className="group bg-white rounded-2xl border border-slate-200/90 hover:border-purple-400/80 shadow-xs hover:shadow-[0_14px_32px_-10px_rgba(124,58,237,0.2)] transition-all duration-300 flex flex-col justify-between overflow-hidden relative">
 
       {/* 1. Thumbnail Container (Full 1:1 Square, clean unblocked artwork) */}
-      <div className="relative aspect-square w-full overflow-hidden bg-slate-900">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-900">
         <Link to={productLink} className="block w-full h-full">
           <img
             src={product.thumbnail || '/logo.png'}

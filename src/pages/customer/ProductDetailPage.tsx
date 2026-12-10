@@ -317,7 +317,7 @@ export const ProductDetailPage: React.FC = () => {
     return (
       <div className="max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 animate-pulse space-y-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          <div className="lg:col-span-5 max-w-[460px] w-full aspect-square bg-slate-200 rounded-3xl mx-auto lg:mx-0" />
+          <div className="lg:col-span-5 max-w-[460px] w-full aspect-[4/3] bg-slate-200 rounded-3xl mx-auto lg:mx-0" />
           <div className="lg:col-span-7 space-y-4">
             <div className="h-8 bg-slate-200 rounded w-3/4" />
             <div className="h-6 bg-slate-200 rounded w-1/4" />
@@ -394,7 +394,7 @@ export const ProductDetailPage: React.FC = () => {
               setIsHoverZoom(false);
               setZoomOrigin({ x: 50, y: 50 });
             }}
-            className="relative group rounded-3xl border border-slate-200/90 overflow-hidden bg-slate-900 shadow-sm aspect-square w-full flex items-center justify-center cursor-zoom-in select-none"
+            className="relative group rounded-3xl border border-slate-200/90 overflow-hidden bg-slate-900 shadow-sm aspect-[4/3] w-full flex items-center justify-center cursor-zoom-in select-none"
           >
             <img
               src={selectedImage}
