@@ -430,12 +430,18 @@ export const ProductDetailPage: React.FC = () => {
           >
             <img
               src={selectedImage}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-75 pointer-events-none"
+            />
+            <img
+              src={selectedImage}
               alt={product.name}
               style={{
                 transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
                 transform: isHoverZoom ? 'scale(1.85)' : 'scale(1)',
               }}
-              className="w-full h-full object-contain transition-transform duration-150 ease-out pointer-events-none"
+              className="relative z-10 w-full h-full object-contain transition-transform duration-150 ease-out pointer-events-none"
             />
 
             {product.isFree && Boolean(product.showFreeBadge) && (
