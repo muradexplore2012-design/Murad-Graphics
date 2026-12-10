@@ -221,11 +221,11 @@ export const Header: React.FC = () => {
         <div className="flex items-center justify-between gap-4 md:gap-8">
           
           {/* Logo Brand */}
-          <Link to="/" className="flex items-center shrink-0 group">
+          <Link to="/" className="flex items-center shrink-0 group mr-8 sm:mr-14">
             <img
               src="/pixzen-logo.jpg"
               alt="Pixzen BD"
-              className="h-14 sm:h-16 md:h-[72px] w-auto object-contain -my-2.5 transition-transform duration-200 group-hover:scale-105"
+              className="h-12 sm:h-14 w-auto object-contain scale-[1.85] origin-left transition-transform duration-200 group-hover:scale-[1.95]"
             />
           </Link>
 
@@ -299,7 +299,7 @@ export const Header: React.FC = () => {
             <img
               src="/pixzen-logo.jpg"
               alt="Pixzen BD"
-              className="h-11 sm:h-12 w-auto object-contain -my-1.5"
+              className="h-9 sm:h-10 w-auto object-contain scale-[1.65] origin-center"
             />
           </Link>
 
