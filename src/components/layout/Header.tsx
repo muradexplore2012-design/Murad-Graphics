@@ -221,20 +221,12 @@ export const Header: React.FC = () => {
         <div className="flex items-center justify-between gap-4 md:gap-8">
           
           {/* Logo Brand */}
-          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 shrink-0 group">
-            <img 
-              src="/logo.png" 
-              alt="Vyrqonix" 
-              className="h-8 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_1px_4px_rgba(59,130,246,0.14)]"
+          <Link to="/" className="flex items-center shrink-0 group">
+            <img
+              src="/pixzen-logo.jpg"
+              alt="Pixzen BD"
+              className="h-9 sm:h-11 w-auto object-contain rounded-lg transition-transform duration-200 group-hover:scale-105"
             />
-            <div className="flex flex-col">
-              <span className="font-black text-xl sm:text-2xl tracking-tight text-slate-900 leading-none">
-                Vyr<span className="text-blue-600">qonix</span>
-              </span>
-              <span className="text-[10px] tracking-wider uppercase font-bold text-slate-400 mt-0.5 sm:mt-1">
-                {settings.siteSubtitle || "YOUR DIGITAL WORLD"}
-              </span>
-            </div>
           </Link>
 
           {/* Centered Search Bar with Purple/Blue Circular Search Button */}
@@ -303,17 +295,12 @@ export const Header: React.FC = () => {
           </button>
 
           {/* Center: Brand Logo */}
-          <Link to="/" className="flex items-center gap-2 shrink-0">
-            <img 
-              src="/logo.png" 
-              alt="Vyrqonix" 
-              className="h-7 w-auto object-contain drop-shadow-[0_1px_3px_rgba(59,130,246,0.12)]"
+          <Link to="/" className="flex items-center shrink-0">
+            <img
+              src="/pixzen-logo.jpg"
+              alt="Pixzen BD"
+              className="h-8 w-auto object-contain rounded-md"
             />
-            <div className="flex flex-col">
-              <span className="font-black text-lg tracking-tight text-slate-900 leading-none">
-                Vyr<span className="text-blue-600">qonix</span>
-              </span>
-            </div>
           </Link>
 
           {/* Right: Purple Circular Wishlist Button */}
