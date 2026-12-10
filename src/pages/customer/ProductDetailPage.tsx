@@ -140,8 +140,14 @@ export const ProductDetailPage: React.FC = () => {
 
         if (prod) {
           setSelectedImage(prod.thumbnail || (prod.previews && prod.previews[0]) || '/logo.png');
-          if (prod.productType === 'software' && prod.hasMultipleVersions && prod.versions?.length) {
-            setSelectedVersionId(prod.versions[0].id);
+          const pendingVer = sessionStorage.getItem('mg_pending_free_version') || '';
+          if (
+            pendingVer &&
+            prod.productType === 'software' &&
+            prod.hasMultipleVersions &&
+            prod.versions?.some((v) => v.id === pendingVer)
+          ) {
+            setSelectedVersionId(pendingVer);
           } else {
             setSelectedVersionId('');
           }
@@ -190,17 +196,39 @@ export const ProductDetailPage: React.FC = () => {
   useEffect(() => {
     if (user && product) {
       const pending = sessionStorage.getItem('mg_pending_free_download');
+      const pendingVer = sessionStorage.getItem('mg_pending_free_version') || '';
       if (pending === product.id) {
         sessionStorage.removeItem('mg_pending_free_download');
-        handleFreeDownload();
+        sessionStorage.removeItem('mg_pending_free_version');
+        const hasMultiVer =
+          product.productType === 'software' &&
+          product.hasMultipleVersions &&
+          Array.isArray(product.versions) &&
+          product.versions.some((v) => v.label && v.downloadUrl);
+        if (!hasMultiVer || pendingVer) {
+          handleFreeDownload(pendingVer);
+        }
       }
     }
   }, [user, product?.id]);
 
-  const handleFreeDownload = async () => {
+  const handleFreeDownload = async (overrideVersionId?: string) => {
     if (!product) return;
+    const versionsList =
+      product.productType === 'software' &&
+      product.hasMultipleVersions &&
+      Array.isArray(product.versions)
+        ? product.versions.filter((v) => v.label && v.downloadUrl)
+        : [];
+    const chosenVersionId = overrideVersionId ?? selectedVersionId;
+    if (versionsList.length > 0 && !versionsList.some((v) => v.id === chosenVersionId)) {
+      return;
+    }
     if (!user) {
       sessionStorage.setItem('mg_pending_free_download', product.id);
+      if (chosenVersionId) {
+        sessionStorage.setItem('mg_pending_free_version', chosenVersionId);
+      }
       navigate('/login?redirect=' + encodeURIComponent(window.location.pathname));
       return;
     }
@@ -268,6 +296,7 @@ export const ProductDetailPage: React.FC = () => {
 
   const handlePaidDownloadAccess = async () => {
     if (!product) return;
+    if (requiresVersionSelection) return;
     if (!user) {
       navigate('/login?redirect=/product/' + product.slug);
       return;
@@ -352,9 +381,12 @@ export const ProductDetailPage: React.FC = () => {
       ? product.versions.filter((v) => v.label && v.downloadUrl)
       : [];
   const selectedVersion =
-    activeVersions.find((v) => v.id === selectedVersionId) || activeVersions[0] || null;
+    activeVersions.find((v) => v.id === selectedVersionId) || null;
+  const requiresVersionSelection = activeVersions.length > 0 && !selectedVersion;
   const activeDownloadHref =
-    selectedVersion?.downloadUrl || product.googleDriveUrl || product.fileMetadata?.downloadUrl || '';
+    activeVersions.length > 0
+      ? selectedVersion?.downloadUrl || ''
+      : product.googleDriveUrl || product.fileMetadata?.downloadUrl || '';
 
   return (
     <div className="max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-8 sm:space-y-12">
@@ -396,6 +428,13 @@ export const ProductDetailPage: React.FC = () => {
             }}
             className="relative group rounded-3xl border border-slate-200/90 overflow-hidden bg-slate-900 shadow-sm aspect-[4/3] w-full flex items-center justify-center cursor-zoom-in select-none"
           >
+            {/* Automatic blurred background for non-4:3 (e.g. 1080x1080) posters */}
+            <img
+              src={selectedImage}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-75 pointer-events-none"
+            />
             <img
               src={selectedImage}
               alt={product.name}
@@ -403,7 +442,7 @@ export const ProductDetailPage: React.FC = () => {
                 transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
                 transform: isHoverZoom ? 'scale(1.85)' : 'scale(1)',
               }}
-              className="w-full h-full object-cover transition-transform duration-150 ease-out pointer-events-none"
+              className="relative z-10 w-full h-full object-contain transition-transform duration-150 ease-out pointer-events-none"
             />
 
             {product.isFree && Boolean(product.showFreeBadge) && (
@@ -523,7 +562,11 @@ export const ProductDetailPage: React.FC = () => {
 
           {/* Multi-Version Selector Tabs (Software Multi-Version Mode e.g. 2024–2026) */}
           {activeVersions.length > 0 && (
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-50/90 border border-slate-200/90 space-y-2.5">
+            <div className={`p-3.5 sm:p-4 rounded-2xl border space-y-2.5 transition-colors ${
+              requiresVersionSelection
+                ? 'bg-purple-50/50 border-purple-200'
+                : 'bg-slate-50/90 border-slate-200/90'
+            }`}>
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                   <Layers className="w-3.5 h-3.5 text-[#7a00ea]" />
@@ -532,6 +575,10 @@ export const ProductDetailPage: React.FC = () => {
                 {selectedVersion?.fileSize ? (
                   <span className="text-[11px] font-bold text-slate-600 bg-white px-2.5 py-0.5 rounded-md border border-slate-200">
                     Size: {selectedVersion.fileSize}
+                  </span>
+                ) : requiresVersionSelection && (product.isFree || hasEntitlement) ? (
+                  <span className="text-[10.5px] font-bold text-[#7a00ea] bg-purple-100/90 px-2.5 py-0.5 rounded-md">
+                    ডাউনলোড করতে ভার্সন সিলেক্ট করুন
                   </span>
                 ) : !product.isFree && !hasEntitlement ? (
                   <span className="text-[10px] font-bold text-purple-700 bg-purple-100/80 px-2 py-0.5 rounded-md">
@@ -579,27 +626,41 @@ export const ProductDetailPage: React.FC = () => {
             <div className="flex items-center gap-2.5 sm:gap-3">
               {hasEntitlement ? (
                 <button
+                  type="button"
                   onClick={handlePaidDownloadAccess}
-                  disabled={downloading}
-                  className="flex-1 h-12 sm:h-13 flex items-center justify-center gap-2 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md shadow-emerald-600/20 transition-all active:scale-[0.98] cursor-pointer"
+                  disabled={downloading || requiresVersionSelection}
+                  className={`flex-1 h-12 sm:h-13 flex items-center justify-center gap-2 px-5 rounded-2xl font-extrabold text-sm transition-all ${
+                    requiresVersionSelection
+                      ? 'bg-slate-200 text-slate-500 cursor-not-allowed shadow-none'
+                      : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 active:scale-[0.98] cursor-pointer'
+                  }`}
                 >
                   <Download className="w-4 h-4 shrink-0" />
                   <span className="truncate">
                     {downloading
                       ? 'Preparing file...'
+                      : requiresVersionSelection
+                      ? 'আগে ভার্সন সিলেক্ট করুন (Select Version)'
                       : `${product.customButtonText || (product.productType === 'game' ? 'Download Game' : product.productType === 'software' ? 'Download Software' : product.productType === 'template' ? 'Download Template' : 'Download Source File')}${selectedVersion ? ` (${selectedVersion.label})` : ''}`}
                   </span>
                 </button>
               ) : product.isFree ? (
                 <button
-                  onClick={handleFreeDownload}
-                  disabled={downloading}
-                  className="flex-1 h-12 sm:h-13 flex items-center justify-center gap-2 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md shadow-emerald-600/20 transition-all active:scale-[0.98] cursor-pointer"
+                  type="button"
+                  onClick={() => handleFreeDownload()}
+                  disabled={downloading || requiresVersionSelection}
+                  className={`flex-1 h-12 sm:h-13 flex items-center justify-center gap-2 px-5 rounded-2xl font-extrabold text-sm transition-all ${
+                    requiresVersionSelection
+                      ? 'bg-slate-200 text-slate-500 cursor-not-allowed shadow-none'
+                      : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 active:scale-[0.98] cursor-pointer'
+                  }`}
                 >
                   <Download className="w-4 h-4 shrink-0" />
                   <span className="truncate">
                     {downloading
                       ? 'Processing...'
+                      : requiresVersionSelection
+                      ? 'আগে ভার্সন সিলেক্ট করুন (Select Version)'
                       : `${product.customButtonText || (product.productType === 'game' ? 'Download Free Game' : product.productType === 'software' ? 'Download Free Software' : product.productType === 'template' ? 'Download Free Template' : 'Download Free Resource')}${selectedVersion ? ` (${selectedVersion.label})` : ''}`}
                   </span>
                 </button>
@@ -966,42 +1027,6 @@ export const ProductDetailPage: React.FC = () => {
                 {product.name}
               </p>
             </div>
-
-            {/* Version Picker inside Modal (if Software Multi-Version) */}
-            {activeVersions.length > 0 && (
-              <div className="p-3.5 bg-slate-50 border border-slate-200/90 rounded-2xl space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5 text-[#7a00ea]" />
-                    <span>ভার্সন সিলেক্ট করুন:</span>
-                  </span>
-                  {selectedVersion?.fileSize && (
-                    <span className="text-[10px] font-bold text-slate-500">
-                      {selectedVersion.fileSize}
-                    </span>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {activeVersions.map((ver) => {
-                    const isSelected = selectedVersion?.id === ver.id;
-                    return (
-                      <button
-                        key={ver.id}
-                        type="button"
-                        onClick={() => setSelectedVersionId(ver.id)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer border ${
-                          isSelected
-                            ? 'bg-[#7a00ea] text-white border-[#7a00ea] shadow-xs'
-                            : 'bg-white text-slate-700 border-slate-200 hover:border-purple-300'
-                        }`}
-                      >
-                        {ver.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
 
             {/* Direct Download Button (Always accessible) */}
             {activeDownloadHref && (
