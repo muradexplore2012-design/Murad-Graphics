@@ -435,17 +435,6 @@ export const Header: React.FC = () => {
                 </Link>
 
                 <Link
-                  to="/shop?productType=game"
-                  className={`px-2.5 lg:px-3.5 py-1.5 rounded-full transition-all ${
-                    location.search.toLowerCase().includes('game')
-                      ? 'bg-blue-50 text-blue-600'
-                      : 'text-slate-600 hover:text-blue-600 hover:bg-slate-50'
-                  }`}
-                >
-                  Game
-                </Link>
-
-                <Link
                   to="/shop?productType=software"
                   className={`px-2.5 lg:px-3.5 py-1.5 rounded-full transition-all ${
                     location.search.toLowerCase().includes('software')
