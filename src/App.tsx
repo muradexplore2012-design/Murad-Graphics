@@ -71,7 +71,7 @@ const SiteTitleSync: React.FC = () => {
   useEffect(() => {
     const syncSettings = (s?: any) => {
       if (!s) return;
-      const siteName = (s.siteName || 'Vyrqonix').trim();
+      const siteName = (s.siteName || 'Pixzen BD').trim();
       const siteSubtitle = (s.siteSubtitle || 'YOUR DIGITAL WORLD').trim();
       const siteTitle = s.siteTitle ? s.siteTitle.trim() : `${siteName} | ${siteSubtitle}`;
 

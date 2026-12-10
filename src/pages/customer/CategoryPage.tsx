@@ -22,9 +22,9 @@ export const CategoryPage: React.FC = () => {
     title: currentCategory ? `${currentCategory.name} - Free Downloads & Templates` : 'Category',
     description:
       currentCategory?.description ||
-      `Explore and download all ${currentCategory?.name || 'digital'} items, templates, software, and resources at Vyrqonix.`,
+      `Explore and download all ${currentCategory?.name || 'digital'} items, templates, software, and resources at Pixzen BD.`,
     keywords: currentCategory
-      ? `${currentCategory.name}, ${currentCategory.name} download, free ${currentCategory.name}, Vyrqonix`
+      ? `${currentCategory.name}, ${currentCategory.name} download, free ${currentCategory.name}, Pixzen BD`
       : undefined,
     canonical: slug ? `/category/${slug}` : undefined
   });

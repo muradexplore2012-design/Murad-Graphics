@@ -20,8 +20,8 @@ import { getProductAssetKind } from '../../utils/productClassify';
 
 export const ShopPage: React.FC = () => {
   useSEO({
-    title: 'Shop All Digital Resources, Software & Games | Vyrqonix',
-    description: 'Browse and download digital graphic resources, PC software, games, editable templates, vector arts and files at Vyrqonix.',
+    title: 'Shop All Digital Resources, Software & Games | Pixzen BD',
+    description: 'Browse and download digital graphic resources, PC software, games, editable templates, vector arts and files at Pixzen BD.',
     keywords: 'vyrqonix shop, Free Game Download, Free Design, PC Software, Free Software Download, Adobe Illustrator, Graphic Templates',
     canonical: '/shop'
   });

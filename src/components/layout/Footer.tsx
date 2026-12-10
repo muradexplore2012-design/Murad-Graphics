@@ -68,7 +68,7 @@ export const Footer: React.FC = () => {
 
   const copyrightText = (settings.footerCopyrightText || "© {year} {siteName}. All rights reserved.")
     .replace('{year}', new Date().getFullYear().toString())
-    .replace('{siteName}', settings.siteName || 'Vyrqonix');
+    .replace('{siteName}', settings.siteName || 'Pixzen BD');
 
   const designerPrefix = settings.footerDesignerPrefix || "Design by";
   const designerName = settings.footerDesignerName || "Murad Rahman";
@@ -127,7 +127,7 @@ export const Footer: React.FC = () => {
               <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group">
                 <img 
                   src="/logo.png" 
-                  alt={settings.siteName || "Vyrqonix"} 
+                  alt={settings.siteName || "Pixzen BD"} 
                   className="h-8 sm:h-9 w-auto object-contain drop-shadow-[0_1px_4px_rgba(59,130,246,0.14)]"
                 />
                 <span className="text-2xl font-black tracking-tight text-slate-900 leading-none">
@@ -275,7 +275,7 @@ export const Footer: React.FC = () => {
           <Link to="/" className="inline-flex items-center gap-2">
             <img 
               src="/logo.png" 
-              alt={settings.siteName || "Vyrqonix"} 
+              alt={settings.siteName || "Pixzen BD"} 
               className="h-7 w-auto object-contain drop-shadow-[0_1px_3px_rgba(59,130,246,0.14)]"
             />
             <span className="font-black text-xl tracking-tight text-slate-900 leading-none">

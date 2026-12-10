@@ -108,7 +108,7 @@ export const AdminLayout: React.FC = () => {
               alt="Admin" 
               className="h-8 w-auto object-contain drop-shadow-[0_1px_4px_rgba(59,130,246,0.18)]" 
             />
-            <span className="font-black text-sm text-slate-900 tracking-wider">Vyrqonix Admin</span>
+            <span className="font-black text-sm text-slate-900 tracking-wider">Pixzen BD Admin</span>
           </div>
         </div>
         <Link
@@ -141,7 +141,7 @@ export const AdminLayout: React.FC = () => {
             <Link to="/admin" className="flex items-center gap-2.5 sm:gap-3 group">
               <img 
                 src="/logo.png" 
-                alt="Vyrqonix Admin Logo" 
+                alt="Pixzen BD Admin Logo" 
                 className="h-8 sm:h-9 w-auto object-contain shrink-0 drop-shadow-[0_1px_4px_rgba(59,130,246,0.14)] transition-transform group-hover:scale-105" 
               />
               <div>

@@ -26,11 +26,11 @@ async function syncMeta() {
     }
 
     const data = snap.data();
-    const siteName = (data.siteName || 'Vyrqonix').trim();
+    const siteName = (data.siteName || 'Pixzen BD').trim();
     const siteSubtitle = (data.siteSubtitle || 'YOUR DIGITAL WORLD').trim();
     const siteTitle = data.siteTitle || `${siteName} | ${siteSubtitle}`;
     const siteDescription = data.siteDescription || 'A digital marketplace for graphic design resources, editable design files, software and apps.';
-    const defaultKeywords = 'vyrqonix, Vyrqonix, Free Game Download, Free PC Games, Free Design, Free Graphic Design, softwer, pc softwe, PC Software, Free Software Download, admibe illustetor, Adobe Illustrator, Adobe Photoshop, Graphic Templates, Vector, PSD, Mockups, Software Download, Digital Marketplace, Murad Graphics, Bangladesh';
+    const defaultKeywords = 'vyrqonix, Pixzen BD, Free Game Download, Free PC Games, Free Design, Free Graphic Design, softwer, pc softwe, PC Software, Free Software Download, admibe illustetor, Adobe Illustrator, Adobe Photoshop, Graphic Templates, Vector, PSD, Mockups, Software Download, Digital Marketplace, Murad Graphics, Bangladesh';
     const seoKeywords = (data.seoKeywords || defaultKeywords).trim();
     const googleVerification = (data.googleVerification || '').trim();
     const appFullName = `${siteName} - ${siteSubtitle}`;

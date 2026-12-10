@@ -612,7 +612,7 @@ export const AdminFooterSocialPage: React.FC = () => {
                 <span>2. Brand Column & Footer Description</span>
               </h2>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                The description text shown under the Vyrqonix logo in the main footer.
+                The description text shown under the Pixzen BD logo in the main footer.
               </p>
             </div>
 

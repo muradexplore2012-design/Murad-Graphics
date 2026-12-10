@@ -38,11 +38,11 @@ import {
 
 // ==================== DEFAULT SETTINGS ====================
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
-  siteName: "Vyrqonix",
+  siteName: "Pixzen BD",
   siteSubtitle: "Your Digital World",
-  siteTitle: "Vyrqonix | Graphic Resources, Software & Game",
+  siteTitle: "Pixzen BD | Graphic Resources, Software & Game",
   siteDescription: "A digital marketplace for graphic design resources, editable design files, software and apps.",
-  seoKeywords: "vyrqonix, Vyrqonix, Free Game Download, Free PC Games, Free Design, Free Graphic Design, softwer, pc softwe, PC Software, Free Software Download, admibe illustetor, Adobe Illustrator, Adobe Photoshop, Graphic Templates, Vector, PSD, Mockups, Software Download, Digital Marketplace, Murad Graphics, Bangladesh",
+  seoKeywords: "vyrqonix, Pixzen BD, Free Game Download, Free PC Games, Free Design, Free Graphic Design, softwer, pc softwe, PC Software, Free Software Download, admibe illustetor, Adobe Illustrator, Adobe Photoshop, Graphic Templates, Vector, PSD, Mockups, Software Download, Digital Marketplace, Murad Graphics, Bangladesh",
   googleVerification: "",
   allProductsImage: "/categories/all-products.png",
   phone: "01566088159",
@@ -53,11 +53,11 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   nagadNumber: "01713763011",
   currency: "BDT",
   timezone: "Asia/Dhaka",
-  defaultLicensePolicy: "Vyrqonix থেকে ক্রয়কৃত বা ডাউনলোড করা সকল ডিজিটাল আইটেম আপনার ব্যক্তিগত এবং ক্লায়েন্ট প্রজেক্টের কাজের জন্য ব্যবহারযোগ্য। মূল এডিটেবল সোর্স ফাইল বা অ্যাক্সেস সরাসরি পুনরায় বিক্রি, অননুমোদিত শেয়ারিং বা অন্য কোথাও বিতরণ করা সম্পূর্ণ নিষিদ্ধ।",
+  defaultLicensePolicy: "Pixzen BD থেকে ক্রয়কৃত বা ডাউনলোড করা সকল ডিজিটাল আইটেম আপনার ব্যক্তিগত এবং ক্লায়েন্ট প্রজেক্টের কাজের জন্য ব্যবহারযোগ্য। মূল এডিটেবল সোর্স ফাইল বা অ্যাক্সেস সরাসরি পুনরায় বিক্রি, অননুমোদিত শেয়ারিং বা অন্য কোথাও বিতরণ করা সম্পূর্ণ নিষিদ্ধ।",
   defaultRefundPolicy: "ডিজিটাল প্রোডাক্টের তাৎক্ষণিক ডেলিভারি প্রকৃতির কারণে একবার ফাইল বা অ্যাক্সেস সক্রিয় হয়ে গেলে সাধারণত রিফান্ড প্রযোজ্য হয় না। তবে কোনো ফাইলে কোনো ত্রুটি থাকলে বা ব্যবহারে সমস্যা হলে এবং আমাদের সাপোর্ট টিম তা সমাধান করতে ব্যর্থ হলে রিফান্ড বা বিকল্প সমাধান বিবেচনা করা হবে।",
-  termsAndConditions: "By using Vyrqonix and downloading digital assets, you agree to comply with our terms of service, copyright guidelines, and acceptable use policy.",
-  privacyPolicy: "We respect your privacy. Vyrqonix collects only the minimum information required for account authentication and digital purchase order verification.",
-  aboutText: "Vyrqonix is a premier digital assets marketplace dedicated to empowering creators, agencies, freelancers, and businesses with high-quality graphic resources, templates, and software solutions.",
+  termsAndConditions: "By using Pixzen BD and downloading digital assets, you agree to comply with our terms of service, copyright guidelines, and acceptable use policy.",
+  privacyPolicy: "We respect your privacy. Pixzen BD collects only the minimum information required for account authentication and digital purchase order verification.",
+  aboutText: "Pixzen BD is a premier digital assets marketplace dedicated to empowering creators, agencies, freelancers, and businesses with high-quality graphic resources, templates, and software solutions.",
   faqList: [
     { question: "How do I download my purchased items?", answer: "Once your payment is verified or you click claim on a free item, navigate to your Account > Downloads to access your files at any time." },
     { question: "Can I use these designs for client projects?", answer: "Yes! Standard commercial use for client work is included. You may not re-distribute the raw editable files for sale." },
@@ -166,16 +166,16 @@ export const fastCacheInvalidate = (prefix?: string): void => {
 
 // ==================== SITE SETTINGS ====================
 export const getSiteSettings = async (forceFresh = false): Promise<SiteSettings> => {
-  const bengaliLicense = "Vyrqonix থেকে ক্রয়কৃত বা ডাউনলোড করা সকল ডিজিটাল আইটেম আপনার ব্যক্তিগত এবং ক্লায়েন্ট প্রজেক্টের কাজের জন্য ব্যবহারযোগ্য। মূল এডিটেবল সোর্স ফাইল বা অ্যাক্সেস সরাসরি পুনরায় বিক্রি, অননুমোদিত শেয়ারিং বা অন্য কোথাও বিতরণ করা সম্পূর্ণ নিষিদ্ধ।";
+  const bengaliLicense = "Pixzen BD থেকে ক্রয়কৃত বা ডাউনলোড করা সকল ডিজিটাল আইটেম আপনার ব্যক্তিগত এবং ক্লায়েন্ট প্রজেক্টের কাজের জন্য ব্যবহারযোগ্য। মূল এডিটেবল সোর্স ফাইল বা অ্যাক্সেস সরাসরি পুনরায় বিক্রি, অননুমোদিত শেয়ারিং বা অন্য কোথাও বিতরণ করা সম্পূর্ণ নিষিদ্ধ।";
   const bengaliRefund = "ডিজিটাল প্রোডাক্টের তাৎক্ষণিক ডেলিভারি প্রকৃতির কারণে একবার ফাইল বা অ্যাক্সেস সক্রিয় হয়ে গেলে সাধারণত রিফান্ড প্রযোজ্য হয় না। তবে কোনো ফাইলে কোনো ত্রুটি থাকলে বা ব্যবহারে সমস্যা হলে এবং আমাদের সাপোর্ট টিম তা সমাধান করতে ব্যর্থ হলে রিফান্ড বা বিকল্প সমাধান বিবেচনা করা হবে।";
 
   if (!forceFresh) {
     const cached = fastCacheGet<SiteSettings>('site_settings', 180_000);
     if (cached) {
-      if (cached.siteName === 'Murad Graphics' || !cached.siteName) cached.siteName = 'Vyrqonix';
+      if (cached.siteName === 'Murad Graphics' || !cached.siteName) cached.siteName = 'Pixzen BD';
       if (!cached.bkashNumber) cached.bkashNumber = DEFAULT_SITE_SETTINGS.bkashNumber;
       if (!cached.nagadNumber) cached.nagadNumber = DEFAULT_SITE_SETTINGS.nagadNumber;
-      if (!cached.defaultLicensePolicy || !cached.defaultLicensePolicy.includes('Vyrqonix থেকে')) {
+      if (!cached.defaultLicensePolicy || !cached.defaultLicensePolicy.includes('Pixzen BD থেকে')) {
         cached.defaultLicensePolicy = bengaliLicense;
       }
       if (!cached.defaultRefundPolicy || !cached.defaultRefundPolicy.includes('ডিজিটাল প্রোডাক্টের')) {
@@ -197,9 +197,9 @@ export const getSiteSettings = async (forceFresh = false): Promise<SiteSettings>
         const raw = snapshot.data();
         const data = { ...DEFAULT_SITE_SETTINGS, ...raw } as SiteSettings;
         if (data.siteName === 'Murad Graphics' || !data.siteName) {
-          data.siteName = 'Vyrqonix';
+          data.siteName = 'Pixzen BD';
         }
-        if (!data.defaultLicensePolicy || !data.defaultLicensePolicy.includes('Vyrqonix থেকে')) {
+        if (!data.defaultLicensePolicy || !data.defaultLicensePolicy.includes('Pixzen BD থেকে')) {
           data.defaultLicensePolicy = bengaliLicense;
         }
         if (!data.defaultRefundPolicy || !data.defaultRefundPolicy.includes('ডিজিটাল প্রোডাক্টের')) {
@@ -1521,7 +1521,7 @@ export const getAdminList = async (): Promise<AdminMember[]> => {
     id: SUPER_ADMIN_UID,
     uid: SUPER_ADMIN_UID,
     email: SUPER_ADMIN_EMAIL,
-    displayName: "Vyrqonix Super Admin",
+    displayName: "Pixzen BD Super Admin",
     role: "owner",
     addedAt: "2026-01-01T00:00:00.000Z",
     status: "active"
@@ -1613,7 +1613,7 @@ export const makeAdminByEmail = async (
   const userQuerySnap = await getDocs(q);
 
   if (userQuerySnap.empty) {
-    throw new Error("এই ইমেইলটি দিয়ে এখনও ওয়েবসাইটে সাইন-ইন করা হয়নি। যাকে এডমিন বানাতে চান তাকে আগে Vyrqonix ওয়েবসাইটে অন্তত একবার লগইন বা সাইন-আপ করতে হবে।");
+    throw new Error("এই ইমেইলটি দিয়ে এখনও ওয়েবসাইটে সাইন-ইন করা হয়নি। যাকে এডমিন বানাতে চান তাকে আগে Pixzen BD ওয়েবসাইটে অন্তত একবার লগইন বা সাইন-আপ করতে হবে।");
   }
 
   const userDoc = userQuerySnap.docs[0];

@@ -61,7 +61,7 @@ export const Header: React.FC = () => {
       const saved = localStorage.getItem('mg_site_settings_cache');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.siteName === 'Murad Graphics' || !parsed.siteName) parsed.siteName = 'Vyrqonix';
+        if (parsed.siteName === 'Murad Graphics' || !parsed.siteName) parsed.siteName = 'Pixzen BD';
         return parsed;
       }
     } catch {}
@@ -205,7 +205,7 @@ export const Header: React.FC = () => {
                     <span>Support</span>
                   </span>
                   <span>
-                    যেকোনো সহায়তায় সরাসরি WhatsApp সাপোর্ট ({whatsappPhone}) — নিশ্চিন্তে ডাউনলোড করুন Vyrqonix থেকে।
+                    যেকোনো সহায়তায় সরাসরি WhatsApp সাপোর্ট ({whatsappPhone}) — নিশ্চিন্তে ডাউনলোড করুন Pixzen BD থেকে।
                   </span>
                 </span>
               </div>
@@ -558,7 +558,7 @@ export const Header: React.FC = () => {
                           className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
                         >
                           <Download className="w-4 h-4 text-slate-400" />
-                          Vyrqonix Library
+                          Pixzen BD Library
                         </Link>
 
                         <button
@@ -674,7 +674,7 @@ export const Header: React.FC = () => {
                       className="flex items-center gap-2.5 px-3 py-2 text-sm font-bold text-slate-800 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-colors"
                     >
                       <Download className="w-4 h-4 text-emerald-600" />
-                      <span>Vyrqonix Library</span>
+                      <span>Pixzen BD Library</span>
                     </Link>
                   </>
                 ) : (
@@ -699,7 +699,7 @@ export const Header: React.FC = () => {
                   onClick={() => setCategoriesDrawerOpen(false)}
                   className="block px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors"
                 >
-                  About Vyrqonix
+                  About Pixzen BD
                 </Link>
                 <Link
                   to="/contact"
@@ -724,7 +724,7 @@ export const Header: React.FC = () => {
               )}
 
               <div className="flex items-center justify-between text-xs text-slate-500">
-                <span className="font-medium">Vyrqonix Catalog</span>
+                <span className="font-medium">Pixzen BD Catalog</span>
                 <Link 
                   to="/shop"
                   onClick={() => setCategoriesDrawerOpen(false)} 

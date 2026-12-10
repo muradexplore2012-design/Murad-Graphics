@@ -56,7 +56,7 @@ export const ProductDetailPage: React.FC = () => {
   useSEO({
     title: product ? `${product.name} - Free Download & Resources` : 'Product Details',
     description: product ? (product.shortDescription || product.description?.replace(/<[^>]+>/g, '').slice(0, 160)) : undefined,
-    keywords: product ? `${product.tags?.join(', ') || ''}, ${product.name}, Free Download, Vyrqonix, ${product.formats?.join(', ') || ''}` : undefined,
+    keywords: product ? `${product.tags?.join(', ') || ''}, ${product.name}, Free Download, Pixzen BD, ${product.formats?.join(', ') || ''}` : undefined,
     canonical: product ? `/product/${product.slug || product.id}` : undefined,
     ogImage: product?.thumbnail || (product?.previews && product.previews[0]),
     ogType: 'product',
@@ -68,7 +68,7 @@ export const ProductDetailPage: React.FC = () => {
       image: [product.thumbnail, ...(product.previews || [])].filter(Boolean),
       brand: {
         '@type': 'Brand',
-        name: 'Vyrqonix'
+        name: 'Pixzen BD'
       },
       offers: {
         '@type': 'Offer',
@@ -78,7 +78,7 @@ export const ProductDetailPage: React.FC = () => {
         availability: 'https://schema.org/InStock',
         seller: {
           '@type': 'Organization',
-          name: 'Vyrqonix'
+          name: 'Pixzen BD'
         }
       }
     } : undefined
@@ -225,7 +225,7 @@ export const ProductDetailPage: React.FC = () => {
         }
       } catch {}
 
-      // Immediately cache in localStorage and sessionStorage so Vyrqonix Library displays it instantly without any delay
+      // Immediately cache in localStorage and sessionStorage so Pixzen BD Library displays it instantly without any delay
       try {
         const cacheKey = `mg_user_entitlements_${user.uid}`;
         const raw = localStorage.getItem(cacheKey) || sessionStorage.getItem(`mg_cache_entitlements_${user.uid}`);
@@ -256,7 +256,7 @@ export const ProductDetailPage: React.FC = () => {
       } catch {}
       confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 } });
 
-      setDownloadSuccessMessage('Item claimed! It has also been saved to your Vyrqonix Library.');
+      setDownloadSuccessMessage('Item claimed! It has also been saved to your Pixzen BD Library.');
       setShowDownloadModal(true);
     } catch (e: any) {
       console.error("Free download error:", e);
@@ -1094,7 +1094,7 @@ export const ProductDetailPage: React.FC = () => {
             {user && (
               <div className="p-3 bg-emerald-50/70 border border-emerald-200/60 rounded-xl text-[11px] text-emerald-800 flex items-center gap-2">
                 <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>আইটেমটি আপনার <strong>Vyrqonix Library</strong>-তেও সংরক্ষণ করা হয়েছে।</span>
+                <span>আইটেমটি আপনার <strong>Pixzen BD Library</strong>-তেও সংরক্ষণ করা হয়েছে।</span>
               </div>
             )}
 
@@ -1105,7 +1105,7 @@ export const ProductDetailPage: React.FC = () => {
                   to="/account/downloads"
                   className="w-full py-2.5 px-4 bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-95 text-center"
                 >
-                  <span>Vyrqonix Library দেখুন</span>
+                  <span>Pixzen BD Library দেখুন</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               )}

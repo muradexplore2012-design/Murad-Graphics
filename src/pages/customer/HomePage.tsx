@@ -32,8 +32,8 @@ import { getProductAssetKind } from '../../utils/productClassify';
 
 export const HomePage: React.FC = () => {
   useSEO({
-    title: 'Vyrqonix | Graphic Resources, Software & Game - Free Download',
-    description: 'Download free games, graphic design templates, PC software, Adobe Illustrator files, mockups, vectors, and digital assets at Vyrqonix.',
+    title: 'Pixzen BD | Graphic Resources, Software & Game - Free Download',
+    description: 'Download free games, graphic design templates, PC software, Adobe Illustrator files, mockups, vectors, and digital assets at Pixzen BD.',
     keywords: 'vyrqonix, Free Game Download, Free Design, PC Software, Free Software Download, Adobe Illustrator, Graphic Resources, Game Download, Templates, Bangladesh',
     canonical: '/'
   });
@@ -498,7 +498,7 @@ export const HomePage: React.FC = () => {
             backgroundSize: '40px 40px',
           }}
         />
-        {/* Soft blurred pastel radial blobs in Vyrqonix brand colors */}
+        {/* Soft blurred pastel radial blobs in Pixzen BD brand colors */}
         <div className="pointer-events-none absolute -top-24 right-1/4 w-72 h-72 rounded-full bg-purple-100/70 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-cyan-100/60 blur-3xl" />
 

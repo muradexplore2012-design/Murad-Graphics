@@ -187,7 +187,7 @@ export const AccountPage: React.FC = () => {
           }
         } catch {}
 
-        // Add to deleted product IDs so they don't reappear in Vyrqonix Library
+        // Add to deleted product IDs so they don't reappear in Pixzen BD Library
         if (productIds.length > 0) {
           try {
             const rawP = localStorage.getItem(`mg_deleted_product_ids_${user.uid}`);
@@ -197,7 +197,7 @@ export const AccountPage: React.FC = () => {
             });
             localStorage.setItem(`mg_deleted_product_ids_${user.uid}`, JSON.stringify(pList));
 
-            // Also update Vyrqonix library cache
+            // Also update Pixzen BD library cache
             const libKey = `mg_user_entitlements_${user.uid}`;
             const rawLib = localStorage.getItem(libKey);
             if (rawLib) {
@@ -269,7 +269,7 @@ export const AccountPage: React.FC = () => {
             className="flex-1 sm:flex-initial px-3.5 sm:px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all shadow-xs"
           >
             <Download className="w-4 h-4 shrink-0" />
-            <span className="truncate">Vyrqonix Library ({entitlements.length})</span>
+            <span className="truncate">Pixzen BD Library ({entitlements.length})</span>
           </Link>
           <button
             onClick={logout}

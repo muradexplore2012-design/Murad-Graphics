@@ -221,10 +221,10 @@ export const LoginPage: React.FC = () => {
         
         {/* Brand Logo */}
         <div className="flex justify-center -mb-2">
-          <Link to="/" className="inline-block transition-transform hover:scale-105" title="Vyrqonix">
+          <Link to="/" className="inline-block transition-transform hover:scale-105" title="Pixzen BD">
             <img
               src="/logo.png"
-              alt="Vyrqonix"
+              alt="Pixzen BD"
               className="h-16 w-auto object-contain"
             />
           </Link>

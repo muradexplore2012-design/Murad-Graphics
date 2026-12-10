@@ -10,9 +10,9 @@ export interface SEOProps {
   schema?: Record<string, any>;
 }
 
-const DEFAULT_TITLE = 'Vyrqonix | Graphic Resources, Software & Game';
+const DEFAULT_TITLE = 'Pixzen BD | Graphic Resources, Software & Game';
 const DEFAULT_DESC = 'A digital marketplace for graphic design resources, editable design files, software and apps.';
-const DEFAULT_KEYWORDS = 'vyrqonix, Vyrqonix, Free Game Download, Free PC Games, Free Design, Free Graphic Design, softwer, pc softwe, PC Software, Free Software Download, admibe illustetor, Adobe Illustrator, Adobe Photoshop, Graphic Templates, Vector, PSD, Mockups, Software Download, Digital Marketplace, Murad Graphics, Bangladesh';
+const DEFAULT_KEYWORDS = 'vyrqonix, Pixzen BD, Free Game Download, Free PC Games, Free Design, Free Graphic Design, softwer, pc softwe, PC Software, Free Software Download, admibe illustetor, Adobe Illustrator, Adobe Photoshop, Graphic Templates, Vector, PSD, Mockups, Software Download, Digital Marketplace, Murad Graphics, Bangladesh';
 const SITE_URL = 'https://vyrqonix.netlify.app';
 const DEFAULT_OG_IMAGE = 'https://vyrqonix.netlify.app/og-image.png';
 
@@ -20,7 +20,7 @@ export function useSEO(props: SEOProps) {
   useEffect(() => {
     // 1. Update Title
     const finalTitle = props.title 
-      ? (props.title.includes('Vyrqonix') ? props.title : `${props.title} | Vyrqonix`)
+      ? (props.title.includes('Pixzen BD') ? props.title : `${props.title} | Pixzen BD`)
       : DEFAULT_TITLE;
     document.title = finalTitle;
 

@@ -316,7 +316,7 @@ export const DownloadsPage: React.FC = () => {
       {/* Header */}
       <div className="pb-6 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Vyrqonix Library</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Pixzen BD Library</h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Access and re-download your claimed and purchased digital assets, software & games
           </p>

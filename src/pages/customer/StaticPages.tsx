@@ -6,8 +6,8 @@ import { useSEO } from '../../hooks/useSEO';
 
 export const AboutPage: React.FC = () => {
   useSEO({
-    title: 'About Us | Vyrqonix Digital Marketplace',
-    description: 'Learn about Vyrqonix, our mission, digital graphic resources, software solutions and creative tools.',
+    title: 'About Us | Pixzen BD Digital Marketplace',
+    description: 'Learn about Pixzen BD, our mission, digital graphic resources, software solutions and creative tools.',
     canonical: '/about'
   });
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
@@ -15,7 +15,7 @@ export const AboutPage: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-6">
-      <h1 className="text-3xl font-extrabold text-slate-900">About Vyrqonix</h1>
+      <h1 className="text-3xl font-extrabold text-slate-900">About Pixzen BD</h1>
       <div className="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-sm prose prose-slate max-w-none text-sm text-slate-600 leading-relaxed whitespace-pre-line">
         {settings.aboutText}
       </div>
@@ -25,8 +25,8 @@ export const AboutPage: React.FC = () => {
 
 export const ContactPage: React.FC = () => {
   useSEO({
-    title: 'Contact Support & Helpdesk | Vyrqonix',
-    description: 'Get in touch with Vyrqonix support team via Phone, WhatsApp or Email for instant assistance with orders and files.',
+    title: 'Contact Support & Helpdesk | Pixzen BD',
+    description: 'Get in touch with Pixzen BD support team via Phone, WhatsApp or Email for instant assistance with orders and files.',
     canonical: '/contact'
   });
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
@@ -79,8 +79,8 @@ export const ContactPage: React.FC = () => {
 
 export const LicensePolicyPage: React.FC = () => {
   useSEO({
-    title: 'Commercial & Digital License Policy | Vyrqonix',
-    description: 'Understand license terms for templates, digital downloads, software and creative assets on Vyrqonix.',
+    title: 'Commercial & Digital License Policy | Pixzen BD',
+    description: 'Understand license terms for templates, digital downloads, software and creative assets on Pixzen BD.',
     canonical: '/license-policy'
   });
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
@@ -98,8 +98,8 @@ export const LicensePolicyPage: React.FC = () => {
 
 export const RefundPolicyPage: React.FC = () => {
   useSEO({
-    title: 'Digital Refund Policy | Vyrqonix',
-    description: 'Review the digital refund and customer satisfaction policy of Vyrqonix digital marketplace.',
+    title: 'Digital Refund Policy | Pixzen BD',
+    description: 'Review the digital refund and customer satisfaction policy of Pixzen BD digital marketplace.',
     canonical: '/refund-policy'
   });
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
@@ -117,8 +117,8 @@ export const RefundPolicyPage: React.FC = () => {
 
 export const TermsPage: React.FC = () => {
   useSEO({
-    title: 'Terms of Service | Vyrqonix',
-    description: 'Read the terms of service, conditions and acceptable usage guidelines for Vyrqonix marketplace.',
+    title: 'Terms of Service | Pixzen BD',
+    description: 'Read the terms of service, conditions and acceptable usage guidelines for Pixzen BD marketplace.',
     canonical: '/terms'
   });
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
@@ -136,8 +136,8 @@ export const TermsPage: React.FC = () => {
 
 export const PrivacyPage: React.FC = () => {
   useSEO({
-    title: 'Privacy Policy | Vyrqonix',
-    description: 'Learn how Vyrqonix handles and protects your digital privacy, personal data, and account information.',
+    title: 'Privacy Policy | Pixzen BD',
+    description: 'Learn how Pixzen BD handles and protects your digital privacy, personal data, and account information.',
     canonical: '/privacy'
   });
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
@@ -155,8 +155,8 @@ export const PrivacyPage: React.FC = () => {
 
 export const FaqPage: React.FC = () => {
   useSEO({
-    title: 'Frequently Asked Questions (FAQ) | Vyrqonix',
-    description: 'Find answers to common questions about downloads, payments, licenses, file formats, and software installation at Vyrqonix.',
+    title: 'Frequently Asked Questions (FAQ) | Pixzen BD',
+    description: 'Find answers to common questions about downloads, payments, licenses, file formats, and software installation at Pixzen BD.',
     canonical: '/faq'
   });
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);

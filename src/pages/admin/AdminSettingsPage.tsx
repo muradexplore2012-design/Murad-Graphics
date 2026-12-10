@@ -302,7 +302,7 @@ export const AdminSettingsPage: React.FC = () => {
                 <input
                   type="text"
                   value={settings.siteTitle || ''}
-                  placeholder="Vyrqonix | Digital Graphic Resources, Templates & Software"
+                  placeholder="Pixzen BD | Digital Graphic Resources, Templates & Software"
                   onChange={(e) => setSettings({ ...settings, siteTitle: e.target.value })}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all font-medium"
                 />
@@ -585,7 +585,7 @@ export const AdminSettingsPage: React.FC = () => {
               </div>
               <ol className="list-decimal list-inside space-y-2 text-slate-700 text-[11px] leading-relaxed pl-0.5">
                 <li>
-                  <strong className="text-slate-900">১. ওয়েবসাইটে আগে সাইন-ইন/একাউন্ট করতে হবে:</strong> যাকে আপনি এডমিন বানাতে চান, তাকে প্রথমে <a href="/" target="_blank" rel="noreferrer" className="text-[#7a00ea] font-bold underline underline-offset-2">Vyrqonix</a> ওয়েবসাইটে গিয়ে (কাস্টমার হিসেবে) অন্তত একবার গুগল বা ইমেইল দিয়ে লগইন/সাইন-আপ করতে হবে।
+                  <strong className="text-slate-900">১. ওয়েবসাইটে আগে সাইন-ইন/একাউন্ট করতে হবে:</strong> যাকে আপনি এডমিন বানাতে চান, তাকে প্রথমে <a href="/" target="_blank" rel="noreferrer" className="text-[#7a00ea] font-bold underline underline-offset-2">Pixzen BD</a> ওয়েবসাইটে গিয়ে (কাস্টমার হিসেবে) অন্তত একবার গুগল বা ইমেইল দিয়ে লগইন/সাইন-আপ করতে হবে।
                 </li>
                 <li>
                   <strong className="text-slate-900">২. সঠিক ইমেইল দিন:</strong> ইউজার যে ইমেইল দিয়ে একাউন্ট খুলেছেন, ঠিক সেই ইমেইল এড্রেসটি লিখুন।
@@ -619,7 +619,7 @@ export const AdminSettingsPage: React.FC = () => {
                 <div className="mt-2 text-[11px] bg-amber-50 text-amber-800 border border-amber-200/80 p-2.5 rounded-xl font-medium leading-relaxed flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <span>
-                    <strong>জরুরি নিয়ম:</strong> ইউজারকে অবশ্যই আগে Vyrqonix ওয়েবসাইটে একবার সাইন-ইন করে একাউন্ট তৈরি করতে হবে। একাউন্ট তৈরি না থাকলে ফায়ারবেসে ইউজার খুঁজে পাওয়া যাবে না এবং এডমিন বানানো যাবে না।
+                    <strong>জরুরি নিয়ম:</strong> ইউজারকে অবশ্যই আগে Pixzen BD ওয়েবসাইটে একবার সাইন-ইন করে একাউন্ট তৈরি করতে হবে। একাউন্ট তৈরি না থাকলে ফায়ারবেসে ইউজার খুঁজে পাওয়া যাবে না এবং এডমিন বানানো যাবে না।
                   </span>
                 </div>
               </div>
@@ -976,7 +976,7 @@ export const AdminSettingsPage: React.FC = () => {
                 {adminToRemove.email}
               </p>
               <p className="text-[11px] text-rose-700 bg-rose-50 p-2.5 rounded-xl border border-rose-200 leading-normal">
-                This account will immediately lose all administrative rights and access to the Vyrqonix admin console.
+                This account will immediately lose all administrative rights and access to the Pixzen BD admin console.
               </p>
             </div>
 
