@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
   ArrowRight, 
   Sparkles, 
@@ -13,7 +13,8 @@ import {
   Monitor,
   Gamepad2,
   Gift,
-  LayoutGrid
+  LayoutGrid,
+  Search
 } from 'lucide-react';
 import { 
   getProducts, 
@@ -98,6 +99,14 @@ export const HomePage: React.FC = () => {
     } catch {}
     return true;
   });
+
+  const navigate = useNavigate();
+  const [heroSearch, setHeroSearch] = useState('');
+  const handleHeroSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = heroSearch.trim();
+    navigate(q ? `/shop?search=${encodeURIComponent(q)}` : '/shop');
+  };
 
   // Hero Slider State (smooth fade & slide)
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -470,6 +479,92 @@ export const HomePage: React.FC = () => {
   return (
     <div className="space-y-8 sm:space-y-12 pb-16 sm:pb-20">
       
+      {/* ================= HERO SECTION (PIXELBAZAAR-STYLE CENTERED SEARCH HERO) ================= */}
+      <section className="relative overflow-hidden bg-white border-b border-slate-100 py-12 sm:py-16 lg:py-20">
+        {/* Subtle 40x40px light-slate grid pattern */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-70"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgb(241 245 249) 1px, transparent 1px), linear-gradient(to bottom, rgb(241 245 249) 1px, transparent 1px)',
+            backgroundSize: '40px 40px',
+          }}
+        />
+        {/* Soft blurred pastel radial blobs in Vyrqonix brand colors */}
+        <div className="pointer-events-none absolute -top-24 right-1/4 w-72 h-72 rounded-full bg-purple-100/70 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-cyan-100/60 blur-3xl" />
+
+        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
+            Bangladesh&apos;s Premier{' '}
+            <span className="bg-gradient-to-r from-[#7a00ea] via-purple-600 to-cyan-500 bg-clip-text text-transparent">
+              Digital Asset Marketplace
+            </span>
+          </h1>
+
+          <p className="mt-3 sm:mt-4 text-sm sm:text-base lg:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+            Download high-quality graphics, editable AI, PSD &amp; EPS templates, PNG packs, and Photoshop brushes with instant access.
+          </p>
+
+          {/* Centered Pill Search Bar */}
+          <form onSubmit={handleHeroSearch} className="mt-6 sm:mt-8 max-w-lg mx-auto">
+            <div className="relative flex items-center bg-white rounded-full shadow-xl shadow-slate-200/70 border border-slate-200/90 p-1.5 focus-within:border-[#7a00ea]/50 focus-within:ring-4 focus-within:ring-purple-500/10 transition-all">
+              <input
+                type="text"
+                value={heroSearch}
+                onChange={(e) => setHeroSearch(e.target.value)}
+                placeholder="Search for templates, brushes, or graphics..."
+                className="w-full bg-transparent pl-4 pr-3 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-[#7a00ea] to-indigo-600 hover:from-[#6600c4] hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-95 shrink-0"
+              >
+                <Search className="w-4 h-4" />
+                <span className="hidden sm:inline">Search</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Popular Searches */}
+          <div className="mt-3.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-500">
+            <span className="font-medium text-slate-400">Popular:</span>
+            {[
+              { label: 'Calendar', query: 'Calendar' },
+              { label: 'Poster', query: 'Poster' },
+              { label: 'Brushes', query: 'Brush' },
+              { label: 'PNG Pack', query: 'PNG' },
+            ].map((item) => (
+              <Link
+                key={item.label}
+                to={`/shop?search=${encodeURIComponent(item.query)}`}
+                className="text-slate-600 hover:text-[#7a00ea] underline decoration-dotted underline-offset-4 transition-colors"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+
+          {/* Two Centered Pill CTA Buttons */}
+          <div className="mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/shop?price=free"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-bold shadow-xs transition-all active:scale-95"
+            >
+              <Gift className="w-4 h-4 text-[#7a00ea]" />
+              <span>Free Downloads</span>
+            </Link>
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#7a00ea] to-indigo-600 hover:from-[#6600c4] hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-purple-500/20 transition-all active:scale-95"
+            >
+              <span>Explore Resources</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* ================= MOBILE VIEW: TRUST BADGES BAR ================= */}
       <section className="lg:hidden max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 pt-3">
         <div className="grid grid-cols-3 py-2.5 sm:py-3 px-1 sm:px-4 rounded-2xl bg-white border border-purple-100/70 shadow-xs divide-x divide-slate-100">
