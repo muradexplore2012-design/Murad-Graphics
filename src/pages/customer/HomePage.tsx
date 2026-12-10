@@ -470,17 +470,73 @@ export const HomePage: React.FC = () => {
   return (
     <div className="space-y-8 sm:space-y-12 pb-16 sm:pb-20">
       
-      {/* ================= HERO SECTION (LEFT MAIN SLIDER + RIGHT PROMO POSTERS) ================= */}
+      {/* ================= HERO SECTION (CLEAN SPLIT HERO: BRAND CARD + SLIDER) ================= */}
       <section className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
-          
-          {/* ================= LEFT: MAIN HERO SLIDER (Circled Section - ONLY THIS SLIDES) ================= */}
-          <div className="lg:col-span-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+
+          {/* ================= LEFT: VYRQONIX BRANDED SPLIT HERO CARD ================= */}
+          <div className="lg:col-span-5 flex">
+            <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-br from-[#0f172a] via-[#1e1b4b] to-[#4c1d95] text-white p-5 sm:p-7 flex flex-col justify-between shadow-md border border-purple-500/20">
+              {/* Subtle ambient glow */}
+              <div className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[#7a00ea]/30 blur-3xl" />
+              <div className="pointer-events-none absolute -bottom-16 -left-12 w-44 h-44 rounded-full bg-cyan-500/20 blur-3xl" />
+
+              <div className="relative z-10 space-y-3 sm:space-y-4">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-[11px] sm:text-xs font-semibold text-purple-100 w-fit">
+                  <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
+                  <span>Design Resources &amp; Templates</span>
+                </div>
+
+                <h1 className="text-xl sm:text-2xl xl:text-[28px] font-extrabold leading-tight tracking-tight text-white">
+                  Premium Graphic Assets &amp; Editable Templates
+                </h1>
+
+                <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed max-w-md">
+                  Download ready-to-use AI, PSD, EPS templates, PNG packs, and Photoshop brushes with instant access.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <Link
+                    to="/shop"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#7a00ea] hover:bg-[#6600c4] text-white text-xs sm:text-sm font-bold shadow-lg shadow-purple-900/40 transition-all active:scale-95"
+                  >
+                    <span>Explore Resources</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link
+                    to="/shop?price=free"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-semibold backdrop-blur-sm transition-all active:scale-95"
+                  >
+                    <span>Free Downloads</span>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Bottom Trust Points */}
+              <div className="relative z-10 mt-5 pt-3.5 border-t border-white/10 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] sm:text-xs font-medium text-purple-100/90">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  Instant Download
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+                  AI / PSD / EPS
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-purple-300 shrink-0" />
+                  bKash &amp; Nagad
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* ================= RIGHT: MAIN HERO SLIDER ================= */}
+          <div className="lg:col-span-7 flex">
             <div 
               onTouchStart={handleTouchStart}
               onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
-              className="relative w-full aspect-[1024/440] min-h-[145px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border border-slate-200/80 bg-slate-950 group"
+              className="relative w-full aspect-[1024/440] lg:aspect-auto lg:min-h-[280px] min-h-[155px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border border-slate-200/80 bg-slate-950 group"
             >
               
               {/* Empty / Loading Skeleton */}
@@ -604,105 +660,6 @@ export const HomePage: React.FC = () => {
                   Live Support
                 </span>
               </div>
-
-            </div>
-          </div>
-
-          {/* ================= TABLET & DESKTOP: SIDE PROMO POSTERS (Fixed Promos, Does Not Slide) ================= */}
-          <div className="hidden md:grid md:grid-cols-2 lg:block lg:col-span-4 relative h-full">
-            <div className="md:contents lg:absolute lg:inset-0 lg:flex lg:flex-col lg:gap-3.5">
-            
-            {/* Top Poster (Wide banner - sleek & compact to align height) */}
-            {sideTopPoster ? (
-              <div className="w-full flex-[1.15] min-h-0 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm group relative bg-slate-950">
-                {sideTopPoster.ctaLink?.startsWith('http') ? (
-                  <a href={sideTopPoster.ctaLink} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
-                    <img
-                      src={sideTopPoster.imageUrl}
-                      alt={sideTopPoster.title || 'Special Promotion'}
-                      loading="eager"
-                      decoding="async"
-                      className={`w-full h-full object-cover object-center transition-transform duration-500 ease-out ${sideTopPoster.enableHoverZoom ? 'group-hover:scale-[1.018]' : 'scale-100'}`}
-                    />
-                  </a>
-                ) : (
-                  <Link to={sideTopPoster.ctaLink || '/shop'} className="block w-full h-full">
-                    <img
-                      src={sideTopPoster.imageUrl}
-                      alt={sideTopPoster.title || 'Special Promotion'}
-                      loading="eager"
-                      decoding="async"
-                      className={`w-full h-full object-cover object-center transition-transform duration-500 ease-out ${sideTopPoster.enableHoverZoom ? 'group-hover:scale-[1.018]' : 'scale-100'}`}
-                    />
-                  </Link>
-                )}
-              </div>
-            ) : (
-              <div className="w-full flex-[1.3] min-h-0 rounded-2xl sm:rounded-3xl bg-slate-900/90 animate-pulse border border-slate-800" />
-            )}
-
-            {/* Bottom 2 Posters (Side by side) */}
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 flex-1 min-h-0">
-              
-              {/* Bottom Left Poster */}
-              {sideBottomLeftPoster ? (
-                <div className="w-full h-full rounded-xl sm:rounded-2xl lg:rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm group relative bg-slate-950">
-                  {sideBottomLeftPoster.ctaLink?.startsWith('http') ? (
-                    <a href={sideBottomLeftPoster.ctaLink} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
-                      <img
-                        src={sideBottomLeftPoster.imageUrl}
-                        alt={sideBottomLeftPoster.title || 'Deal'}
-                        loading="eager"
-                        decoding="async"
-                        className={`w-full h-full object-cover object-center transition-transform duration-500 ease-out ${sideBottomLeftPoster?.enableHoverZoom ? 'group-hover:scale-[1.018]' : 'scale-100'}`}
-                      />
-                    </a>
-                  ) : (
-                    <Link to={sideBottomLeftPoster.ctaLink || '/shop'} className="block w-full h-full">
-                      <img
-                        src={sideBottomLeftPoster.imageUrl}
-                        alt={sideBottomLeftPoster.title || 'Deal'}
-                        loading="eager"
-                        decoding="async"
-                        className={`w-full h-full object-cover object-center transition-transform duration-500 ease-out ${sideBottomLeftPoster?.enableHoverZoom ? 'group-hover:scale-[1.018]' : 'scale-100'}`}
-                      />
-                    </Link>
-                  )}
-                </div>
-              ) : (
-                <div className="w-full h-full rounded-xl sm:rounded-2xl lg:rounded-3xl bg-slate-900/90 animate-pulse border border-slate-800" />
-              )}
-
-              {/* Bottom Right Poster */}
-              {sideBottomRightPoster ? (
-                <div className="w-full h-full rounded-xl sm:rounded-2xl lg:rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm group relative bg-slate-950">
-                  {sideBottomRightPoster.ctaLink?.startsWith('http') ? (
-                    <a href={sideBottomRightPoster.ctaLink} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
-                      <img
-                        src={sideBottomRightPoster.imageUrl}
-                        alt={sideBottomRightPoster.title || 'Deal'}
-                        loading="eager"
-                        decoding="async"
-                        className={`w-full h-full object-cover object-center transition-transform duration-500 ease-out ${sideBottomRightPoster?.enableHoverZoom ? 'group-hover:scale-[1.018]' : 'scale-100'}`}
-                      />
-                    </a>
-                  ) : (
-                    <Link to={sideBottomRightPoster.ctaLink || '/shop'} className="block w-full h-full">
-                      <img
-                        src={sideBottomRightPoster.imageUrl}
-                        alt={sideBottomRightPoster.title || 'Deal'}
-                        loading="eager"
-                        decoding="async"
-                        className={`w-full h-full object-cover object-center transition-transform duration-500 ease-out ${sideBottomRightPoster?.enableHoverZoom ? 'group-hover:scale-[1.018]' : 'scale-100'}`}
-                      />
-                    </Link>
-                  )}
-                </div>
-              ) : (
-                <div className="w-full h-full rounded-xl sm:rounded-2xl lg:rounded-3xl bg-slate-900/90 animate-pulse border border-slate-800" />
-              )}
-
-            </div>
 
             </div>
           </div>
