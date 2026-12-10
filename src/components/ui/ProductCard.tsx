@@ -79,7 +79,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             onLoad={(e) => {
               const { naturalWidth, naturalHeight } = e.currentTarget;
               if (naturalWidth && naturalHeight) {
-                setIsNonStandardRatio(Math.abs(naturalWidth / naturalHeight - 4 / 3) > 0.08);
+                setIsNonStandardRatio(Math.abs(naturalWidth / naturalHeight - 4 / 3) > 0.2);
               }
             }}
             className={`relative z-10 w-full h-full ${isNonStandardRatio ? 'object-contain' : 'object-cover'} object-center group-hover:scale-105 transition-transform duration-500`}

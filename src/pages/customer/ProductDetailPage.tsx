@@ -443,7 +443,7 @@ export const ProductDetailPage: React.FC = () => {
               onLoad={(e) => {
                 const { naturalWidth, naturalHeight } = e.currentTarget;
                 if (naturalWidth && naturalHeight) {
-                  setIsNonStandardRatio(Math.abs(naturalWidth / naturalHeight - 4 / 3) > 0.08);
+                  setIsNonStandardRatio(Math.abs(naturalWidth / naturalHeight - 4 / 3) > 0.2);
                 }
               }}
               style={{
