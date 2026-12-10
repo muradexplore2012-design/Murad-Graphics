@@ -6,9 +6,6 @@ import {
   Layers, 
   ChevronLeft, 
   ChevronRight, 
-  CheckCircle2,
-  Mail,
-  MessageSquare,
   Palette,
   Monitor,
   Gamepad2,
@@ -37,20 +34,8 @@ export const HomePage: React.FC = () => {
     keywords: 'vyrqonix, Free Game Download, Free Design, PC Software, Free Software Download, Adobe Illustrator, Graphic Resources, Game Download, Templates, Bangladesh',
     canonical: '/'
   });
-  const [allProducts, setAllProducts] = useState<Product[]>(() => {
-    try {
-      const saved = sessionStorage.getItem('mg_cache_home_products') || localStorage.getItem('mg_cache_home_products') || sessionStorage.getItem('mg_cache_home_featured');
-      if (saved) return JSON.parse(saved);
-    } catch {}
-    return [];
-  });
-  const [categories, setCategories] = useState<Category[]>(() => {
-    try {
-      const saved = sessionStorage.getItem('mg_client_categories_cache') || localStorage.getItem('mg_client_categories_cache');
-      if (saved) return JSON.parse(saved);
-    } catch {}
-    return [];
-  });
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [sliderBanners, setSliderBanners] = useState<Banner[]>(() => {
     try {
       const saved = localStorage.getItem('mg_cache_home_sliders') || sessionStorage.getItem('mg_cache_home_sliders');
@@ -114,13 +99,7 @@ export const HomePage: React.FC = () => {
         'Download high-quality graphics, editable AI, PSD & EPS templates, PNG packs, and Photoshop brushes with instant access.',
     };
   });
-  const [loading, setLoading] = useState<boolean>(() => {
-    try {
-      const saved = sessionStorage.getItem('mg_cache_home_products') || localStorage.getItem('mg_cache_home_products') || sessionStorage.getItem('mg_cache_home_featured');
-      if (saved && JSON.parse(saved).length > 0) return false;
-    } catch {}
-    return true;
-  });
+  const [loading, setLoading] = useState<boolean>(true);
 
   const navigate = useNavigate();
   const [heroSearch, setHeroSearch] = useState('');
@@ -569,38 +548,6 @@ export const HomePage: React.FC = () => {
               <span>Explore Resources</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ================= MOBILE VIEW: TRUST BADGES BAR ================= */}
-      <section className="lg:hidden max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 pt-3">
-        <div className="grid grid-cols-3 py-2.5 sm:py-3 px-1 sm:px-4 rounded-2xl bg-white border border-purple-100/70 shadow-xs divide-x divide-slate-100">
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
-            </div>
-            <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
-              100% Genuine
-            </span>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
-              <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
-            </div>
-            <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
-              Fast Delivery
-            </span>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 text-center sm:text-left min-w-0">
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
-              <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
-            </div>
-            <span className="font-bold text-[10px] sm:text-xs text-slate-800 truncate sm:whitespace-nowrap">
-              Live Support
-            </span>
           </div>
         </div>
       </section>
