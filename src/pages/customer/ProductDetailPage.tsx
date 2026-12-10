@@ -435,7 +435,7 @@ export const ProductDetailPage: React.FC = () => {
                 transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
                 transform: isHoverZoom ? 'scale(1.85)' : 'scale(1)',
               }}
-              className="w-full h-full object-cover transition-transform duration-150 ease-out pointer-events-none"
+              className="w-full h-full object-contain transition-transform duration-150 ease-out pointer-events-none"
             />
 
             {product.isFree && Boolean(product.showFreeBadge) && (
