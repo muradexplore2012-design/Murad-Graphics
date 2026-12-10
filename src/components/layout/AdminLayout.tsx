@@ -146,7 +146,7 @@ export const AdminLayout: React.FC = () => {
               />
               <div>
                 <span className="font-black text-sm text-slate-900 block tracking-tight leading-tight">
-                  Vyr<span className="text-blue-600">qonix</span>
+                  Pixzen <span className="text-[#7a00ea]">BD</span>
                 </span>
                 <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                   <span className="text-[9px] font-bold text-slate-500 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded-md inline-block">
