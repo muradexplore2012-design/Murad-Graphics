@@ -165,6 +165,20 @@ export const fastCacheInvalidate = (prefix?: string): void => {
 };
 
 // ==================== SITE SETTINGS ====================
+const normalizeBrandName = (s: SiteSettings): SiteSettings => {
+  const swap = (val?: string) => (val ? val.replace(/Vyrqonix/g, 'Pixzen BD') : val);
+  return {
+    ...s,
+    siteName: !s.siteName || s.siteName === 'Murad Graphics' || s.siteName === 'Vyrqonix' ? 'Pixzen BD' : swap(s.siteName)!,
+    aboutText: swap(s.aboutText) || '',
+    privacyPolicy: swap(s.privacyPolicy) || '',
+    termsAndConditions: swap(s.termsAndConditions) || '',
+    footerCopyrightText: swap(s.footerCopyrightText),
+    defaultLicensePolicy: swap(s.defaultLicensePolicy) || '',
+    defaultRefundPolicy: swap(s.defaultRefundPolicy) || '',
+  };
+};
+
 export const getSiteSettings = async (forceFresh = false): Promise<SiteSettings> => {
   const bengaliLicense = "Pixzen BD থেকে ক্রয়কৃত বা ডাউনলোড করা সকল ডিজিটাল আইটেম আপনার ব্যক্তিগত এবং ক্লায়েন্ট প্রজেক্টের কাজের জন্য ব্যবহারযোগ্য। মূল এডিটেবল সোর্স ফাইল বা অ্যাক্সেস সরাসরি পুনরায় বিক্রি, অননুমোদিত শেয়ারিং বা অন্য কোথাও বিতরণ করা সম্পূর্ণ নিষিদ্ধ।";
   const bengaliRefund = "ডিজিটাল প্রোডাক্টের তাৎক্ষণিক ডেলিভারি প্রকৃতির কারণে একবার ফাইল বা অ্যাক্সেস সক্রিয় হয়ে গেলে সাধারণত রিফান্ড প্রযোজ্য হয় না। তবে কোনো ফাইলে কোনো ত্রুটি থাকলে বা ব্যবহারে সমস্যা হলে এবং আমাদের সাপোর্ট টিম তা সমাধান করতে ব্যর্থ হলে রিফান্ড বা বিকল্প সমাধান বিবেচনা করা হবে।";
@@ -181,7 +195,7 @@ export const getSiteSettings = async (forceFresh = false): Promise<SiteSettings>
       if (!cached.defaultRefundPolicy || !cached.defaultRefundPolicy.includes('ডিজিটাল প্রোডাক্টের')) {
         cached.defaultRefundPolicy = bengaliRefund;
       }
-      return cached;
+      return normalizeBrandName(cached);
     }
   }
 
@@ -207,7 +221,9 @@ export const getSiteSettings = async (forceFresh = false): Promise<SiteSettings>
         }
         if (!data.bkashNumber) data.bkashNumber = DEFAULT_SITE_SETTINGS.bkashNumber;
         if (!data.nagadNumber) data.nagadNumber = DEFAULT_SITE_SETTINGS.nagadNumber;
-        fastCacheSet('site_settings', data);
+        const normalized = normalizeBrandName(data);
+        fastCacheSet('site_settings', normalized);
+        return normalized;
         return data;
       }
     } catch (err) {
