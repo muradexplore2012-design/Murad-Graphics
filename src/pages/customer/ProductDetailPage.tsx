@@ -33,7 +33,7 @@ import {
 } from '../../services/api';
 import { Category, Product, Review } from '../../types';
 import { getProductDisplaySpecs } from '../../utils/categorySpecs';
-import { getAssetKindMeta } from '../../utils/productClassify';
+import { getAssetKindMeta, formatCategoryDisplayName } from '../../utils/productClassify';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
 import { useWishlist } from '../../contexts/WishlistContext';
@@ -72,7 +72,7 @@ export const ProductDetailPage: React.FC = () => {
       },
       offers: {
         '@type': 'Offer',
-        url: `https://vyrqonix.netlify.app/product/${product.slug || product.id}`,
+        url: `https://pixzenbd.netlify.app/product/${product.slug || product.id}`,
         priceCurrency: 'BDT',
         price: product.isFree ? '0' : (product.price || 0).toString(),
         availability: 'https://schema.org/InStock',
@@ -485,7 +485,7 @@ export const ProductDetailPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold border ${assetMeta.chipClass}`}>
               <Layers className="w-3 h-3" />
-              <span>{product.categoryName || assetMeta.label}</span>
+              <span>{formatCategoryDisplayName(product.categoryName) || assetMeta.label}</span>
             </span>
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
               <CheckCircle2 className="w-3 h-3" />
@@ -826,7 +826,7 @@ export const ProductDetailPage: React.FC = () => {
           {activeTab === 'additional' && (() => {
             const specs = getProductDisplaySpecs(product, productCategory);
             const infoRows = [
-              { label: 'Category', value: product.categoryName },
+              { label: 'Category', value: formatCategoryDisplayName(product.categoryName) },
               { label: 'File Formats', value: specs.formatsText },
               { label: specs.compatibilityLabel, value: specs.compatibilityText },
               ...(product.fileSizeText
@@ -953,7 +953,7 @@ export const ProductDetailPage: React.FC = () => {
       {relatedProducts.length > 0 && (
         <section className="space-y-6 pt-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900">Related Products in {product.categoryName}</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900">Related Products in {formatCategoryDisplayName(product.categoryName)}</h2>
             <Link to="/shop" className="text-xs sm:text-sm font-semibold text-purple-600 hover:text-purple-700">
               View Catalog →
             </Link>

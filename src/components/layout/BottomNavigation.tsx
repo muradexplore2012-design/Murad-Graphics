@@ -224,7 +224,7 @@ export const BottomNavigation: React.FC = () => {
 
         {/* 2. Shop */}
         <Link
-          to="/shop"
+          to="/shop?productType=design"
           className={`flex flex-col items-center justify-center pb-1 transition-all select-none active:scale-95 cursor-pointer relative h-full group ${
             isShopActive ? 'text-[#7a00ea]' : 'text-slate-400 hover:text-slate-700'
           }`}

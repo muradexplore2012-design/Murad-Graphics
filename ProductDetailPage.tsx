@@ -69,7 +69,7 @@ export const ProductDetailPage: React.FC = () => {
       },
       offers: {
         '@type': 'Offer',
-        url: `https://vyrqonix.netlify.app/product/${product.slug || product.id}`,
+        url: `https://pixzenbd.netlify.app/product/${product.slug || product.id}`,
         priceCurrency: 'BDT',
         price: product.isFree ? '0' : (product.price || 0).toString(),
         availability: 'https://schema.org/InStock',

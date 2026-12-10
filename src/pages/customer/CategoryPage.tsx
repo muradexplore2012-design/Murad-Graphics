@@ -8,6 +8,7 @@ import { ProductCardSkeleton } from '../../components/ui/Skeletons';
 import { Layers, ArrowRight, Sparkles, ChevronRight } from 'lucide-react';
 import { CategoryIcon } from '../../components/ui/CategoryIcon';
 import { useSEO } from '../../hooks/useSEO';
+import { formatCategoryDisplayName } from '../../utils/productClassify';
 
 export const CategoryPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -156,12 +157,12 @@ export const CategoryPage: React.FC = () => {
                     Shop
                   </Link>
                   <ChevronRight className="w-3 h-3 text-slate-400" />
-                  <span className="text-slate-800 truncate max-w-[200px]">{currentCategory.name}</span>
+                  <span className="text-slate-800 truncate max-w-[200px]">{formatCategoryDisplayName(currentCategory.name)}</span>
                 </nav>
               </div>
 
               <h1 className="text-xl sm:text-3xl lg:text-[32px] font-black text-slate-900 tracking-tight leading-tight break-words">
-                {currentCategory.name}
+                {formatCategoryDisplayName(currentCategory.name)}
               </h1>
 
               {currentCategory.description && (
@@ -227,7 +228,7 @@ export const CategoryPage: React.FC = () => {
                     : 'bg-white text-slate-600 border-slate-200 hover:border-purple-300 hover:text-[#7a00ea]'
                 }`}
               >
-                {cat.name}
+                {formatCategoryDisplayName(cat.name)}
               </Link>
             );
           })}

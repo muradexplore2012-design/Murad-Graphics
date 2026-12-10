@@ -25,7 +25,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { ProductCardSkeleton } from '../../components/ui/Skeletons';
 import { CategoryIcon } from '../../components/ui/CategoryIcon';
 import { useSEO } from '../../hooks/useSEO';
-import { getProductAssetKind } from '../../utils/productClassify';
+import { getProductAssetKind, formatCategoryDisplayName } from '../../utils/productClassify';
 
 export const HomePage: React.FC = () => {
   useSEO({
@@ -210,11 +210,11 @@ export const HomePage: React.FC = () => {
     // 2. Run instant banner loading
     loadBannersImmediate();
 
-    // 3. Fetch products and categories catalog
-    const fetchCatalog = async () => {
+    // 3. Fetch fresh products and categories catalog (newest uploads always first)
+    const fetchCatalog = async (forceRefresh = true) => {
       try {
         const [activeProducts, cats, siteSet] = await Promise.all([
-          getProducts({ onlyActive: true }),
+          getProducts({ onlyActive: true, forceRefresh }),
           getCategories(true),
           getSiteSettings().catch(() => null)
         ]);
@@ -234,19 +234,10 @@ export const HomePage: React.FC = () => {
           });
         }
 
-        const sortedProducts = [...activeProducts].sort((a, b) => {
-          const aPinned = Boolean(a.isPinned);
-          const bPinned = Boolean(b.isPinned);
-          if (aPinned && !bPinned) return -1;
-          if (!aPinned && bPinned) return 1;
-          if (aPinned && bPinned) {
-            const pinDiff = new Date(b.pinnedAt || b.updatedAt || b.createdAt || 0).getTime() - new Date(a.pinnedAt || a.updatedAt || a.createdAt || 0).getTime();
-            if (pinDiff !== 0) return pinDiff;
-          }
-          if (a.isFeatured && !b.isFeatured) return -1;
-          if (!a.isFeatured && b.isFeatured) return 1;
-          return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
-        });
+        // Put newly uploaded products at the top of the homepage
+        const sortedProducts = [...activeProducts].sort(
+          (a, b) => new Date(b.createdAt || b.updatedAt || 0).getTime() - new Date(a.createdAt || a.updatedAt || 0).getTime()
+        );
 
         setAllProducts(sortedProducts);
         setCategories(cats);
@@ -264,16 +255,29 @@ export const HomePage: React.FC = () => {
       }
     };
 
-    fetchCatalog();
+    fetchCatalog(true);
 
-    // 4. Live sync when banners are updated from admin panel
+    // 4. Live sync when banners or products are updated from admin panel
     const handleBannersSync = () => {
       loadBannersImmediate(true);
     };
+    const handleProductsSync = () => {
+      fetchCatalog(true);
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchCatalog(true);
+      }
+    };
     window.addEventListener('mg_banners_updated', handleBannersSync);
+    window.addEventListener('mg_products_updated', handleProductsSync);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === 'mg_banners_last_updated' || e.key?.startsWith('mg_cache_home_')) {
         loadBannersImmediate(true);
+      }
+      if (e.key === 'mg_products_last_updated' || e.key === 'mg_cache_home_products') {
+        fetchCatalog(true);
       }
     };
     window.addEventListener('storage', handleStorageChange);
@@ -281,6 +285,8 @@ export const HomePage: React.FC = () => {
     return () => { 
       isMounted = false; 
       window.removeEventListener('mg_banners_updated', handleBannersSync);
+      window.removeEventListener('mg_products_updated', handleProductsSync);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('storage', handleStorageChange);
     };
   }, []);
@@ -386,16 +392,34 @@ export const HomePage: React.FC = () => {
     }
   };
 
-  const { allDesignAssets, featuredDesignAssets, pureDesignResources, templateAssets, paidDesignAssets, freeDesignAssets } = useMemo(() => {
+  const {
+    allDesignAssets,
+    featuredDesignAssets,
+    pureDesignResources,
+    templateAssets,
+    paidDesignAssets,
+    freeDesignAssets,
+    softwareAssets,
+    gameAssets,
+  } = useMemo(() => {
     const allDesign: Product[] = [];
     const pureDesign: Product[] = [];
     const templates: Product[] = [];
     const paidDesign: Product[] = [];
     const freeDesign: Product[] = [];
+    const softwareList: Product[] = [];
+    const gameList: Product[] = [];
 
     allProducts.forEach((p) => {
       const kind = getProductAssetKind(p);
-      if (kind === 'game' || kind === 'software') return;
+      if (kind === 'game') {
+        gameList.push(p);
+        return;
+      }
+      if (kind === 'software') {
+        softwareList.push(p);
+        return;
+      }
 
       allDesign.push(p);
       if (p.isFree) freeDesign.push(p);
@@ -415,6 +439,8 @@ export const HomePage: React.FC = () => {
       templateAssets: templates,
       paidDesignAssets: paidDesign,
       freeDesignAssets: freeDesign,
+      softwareAssets: softwareList,
+      gameAssets: gameList,
     };
   }, [allProducts]);
 
@@ -422,34 +448,42 @@ export const HomePage: React.FC = () => {
     () => [
       {
         key: 'paid' as const,
-        badge: 'Premium Assets',
         title: 'Paid Design Resources',
-        subtitle: 'High-quality editable AI, EPS, PSD files, calendars & poster templates',
-        icon: Sparkles,
-        iconBoxClass: 'bg-purple-100 text-[#7a00ea] border-purple-200',
-        badgeTextClass: 'text-[#7a00ea]',
+        iconBoxClass: 'bg-gradient-to-br from-[#7a00ea] to-indigo-600 text-white shadow-sm shadow-purple-500/25',
         linkClass: 'text-[#7a00ea] hover:text-[#5b00b8]',
-        link: '/shop?productType=design',
-        linkLabel: 'View All Paid Resources',
+        link: '/shop?type=paid',
         items: paidDesignAssets,
         maxItems: 8,
       },
       {
         key: 'free' as const,
-        badge: '100% Free',
         title: 'Free Design Resources',
-        subtitle: 'Download free editable graphics, PNG packs & Photoshop brushes',
-        icon: Gift,
-        iconBoxClass: 'bg-emerald-100 text-emerald-600 border-emerald-200',
-        badgeTextClass: 'text-emerald-600',
+        iconBoxClass: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/25',
         linkClass: 'text-emerald-600 hover:text-emerald-700',
         link: '/shop?type=free',
-        linkLabel: 'View All Free Resources',
         items: freeDesignAssets,
         maxItems: 8,
       },
+      {
+        key: 'software' as const,
+        title: 'Software & Tools',
+        iconBoxClass: 'bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-sm shadow-sky-500/25',
+        linkClass: 'text-sky-600 hover:text-sky-700',
+        link: '/shop?productType=software',
+        items: softwareAssets,
+        maxItems: 8,
+      },
+      {
+        key: 'game' as const,
+        title: 'PC Games',
+        iconBoxClass: 'bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm shadow-indigo-500/25',
+        linkClass: 'text-indigo-600 hover:text-indigo-700',
+        link: '/shop?productType=game',
+        items: gameAssets,
+        maxItems: 8,
+      },
     ],
-    [paidDesignAssets, freeDesignAssets]
+    [paidDesignAssets, freeDesignAssets, softwareAssets, gameAssets]
   );
 
   const visibleSections = assetSections.filter((s) => s.items.length > 0);
@@ -535,7 +569,7 @@ export const HomePage: React.FC = () => {
           {/* Two Centered Pill CTA Buttons */}
           <div className="mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
-              to="/shop?price=free"
+              to="/shop?type=free"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-bold shadow-xs transition-all active:scale-95"
             >
               <Gift className="w-4 h-4 text-[#7a00ea]" />
@@ -601,7 +635,7 @@ export const HomePage: React.FC = () => {
                   <span className="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
                     <CategoryIcon icon={cat.icon} className="w-3.5 h-3.5" />
                   </span>
-                  <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">{cat.name}</span>
+                  <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">{formatCategoryDisplayName(cat.name)}</span>
                 </Link>
               ))}
             </div>
@@ -646,47 +680,51 @@ export const HomePage: React.FC = () => {
             onActionClick={() => setActiveAssetTab('all')}
           />
         ) : (
-          <div className="space-y-10 sm:space-y-14">
-            {visibleSections.map((section) => {
-              const SectionIcon = section.icon;
-              return (
-                <section key={section.key} className="space-y-4 sm:space-y-5">
-                  <div className="pb-2.5 sm:pb-3 border-b border-slate-200/80 space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                        <div className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl border flex items-center justify-center shrink-0 shadow-2xs ${section.iconBoxClass}`}>
-                          <SectionIcon className="w-4 h-4 sm:w-5 sm:h-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className={`text-[10px] sm:text-[10.5px] font-extrabold uppercase tracking-widest block ${section.badgeTextClass}`}>
-                            {section.badge} • {section.items.length} Items
-                          </span>
-                          <h2 className="text-base sm:text-2xl font-black text-slate-900 tracking-tight truncate">
-                            {section.title}
-                          </h2>
-                        </div>
-                      </div>
-
-                      <Link
-                        to={section.link}
-                        className={`text-[11px] sm:text-sm font-bold inline-flex items-center gap-1 group shrink-0 ${section.linkClass}`}
-                      >
-                        <span className="sm:hidden">View All</span>
-                        <span className="hidden sm:inline">{section.linkLabel}</span>
-                        <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform group-hover:translate-x-1" />
-                      </Link>
+          <div className="space-y-8 sm:space-y-12">
+            {visibleSections.map((section) => (
+              <section key={section.key} className="space-y-3.5 sm:space-y-4">
+                <div className="flex items-center justify-between gap-3 pb-2 border-b border-slate-100">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 ${section.iconBoxClass}`}>
+                      {section.key === 'paid' ? (
+                        <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="currentColor" aria-hidden="true">
+                          <path d="M5 16L3 7l5.5 4L12 4l3.5 7L21 7l-2 9H5zm0 2h14v2H5v-2z" />
+                        </svg>
+                      ) : section.key === 'free' ? (
+                        <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="currentColor" aria-hidden="true">
+                          <path d="M20 7h-2.18A3 3 0 0 0 12 4.35 3 3 0 0 0 6.18 7H4a2 2 0 0 0-2 2v3h9V7h2v5h9V9a2 2 0 0 0-2-2zM9 7a1 1 0 1 1 1-1 1 1 0 0 1-1 1zm6 0a1 1 0 1 1 1-1 1 1 0 0 1-1 1zM3 14v5a2 2 0 0 0 2 2h6v-7H3zm10 0v7h6a2 2 0 0 0 2-2v-5h-8z" />
+                        </svg>
+                      ) : section.key === 'software' ? (
+                        <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="currentColor" aria-hidden="true">
+                          <path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6l2 2v1H8v-1l2-2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 4v8h16V8H4z" />
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="currentColor" aria-hidden="true">
+                          <path d="M16.5 6H7.5C4.46 6 2 8.46 2 11.5c0 2.75 1.88 5.2 4.35 5.83.95.24 1.94-.18 2.47-1.01L10 14.5h4l1.18 1.82c.53.83 1.52 1.25 2.47 1.01C20.12 16.7 22 14.25 22 11.5 22 8.46 19.54 6 16.5 6zM9 12.25H7.75V13.5h-1.5v-1.25H5v-1.5h1.25V9.5h1.5v1.25H9v1.5zm6.5.25a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm2-2a1 1 0 1 1 0-2 1 1 0 0 1 0 2z" />
+                        </svg>
+                      )}
                     </div>
-                    <p className="text-[11px] sm:text-xs text-slate-500 pl-11.5 sm:pl-14">{section.subtitle}</p>
+                    <h2 className="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight truncate">
+                      {section.title}
+                    </h2>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
-                    {(activeAssetTab === 'all' ? section.items.slice(0, section.maxItems ?? 4) : section.items).map((p) => (
-                      <ProductCard key={p.id} product={p} />
-                    ))}
-                  </div>
-                </section>
-              );
-            })}
+                  <Link
+                    to={section.link}
+                    className={`text-xs sm:text-sm font-bold inline-flex items-center gap-1 group shrink-0 ${section.linkClass}`}
+                  >
+                    <span>View All</span>
+                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
+                  {(activeAssetTab === 'all' ? section.items.slice(0, section.maxItems ?? 4) : section.items).map((p) => (
+                    <ProductCard key={p.id} product={p} />
+                  ))}
+                </div>
+              </section>
+            ))}
           </div>
         )}
 

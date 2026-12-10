@@ -13,7 +13,7 @@ const config = {
   projectId: "muradgraphics-f6d59"
 };
 
-const SITE_URL = 'https://vyrqonix.netlify.app';
+const SITE_URL = 'https://pixzenbd.netlify.app';
 const TODAY = new Date().toISOString().split('T')[0];
 
 async function generateSitemap() {

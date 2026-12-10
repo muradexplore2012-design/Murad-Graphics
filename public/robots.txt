@@ -1,6 +1,6 @@
 # ==============================================================================
-# Vyrqonix Robots.txt - Search Engine Crawler Directives
-# https://vyrqonix.netlify.app/
+# Pixzen BD Robots.txt - Search Engine Crawler Directives
+# https://pixzenbd.netlify.app/
 # ==============================================================================
 
 User-agent: *
@@ -28,4 +28,4 @@ Disallow: /cart
 Crawl-delay: 1
 
 # XML Sitemap Directives for Google, Bing, and Search Engines
-Sitemap: https://vyrqonix.netlify.app/sitemap.xml
+Sitemap: https://pixzenbd.netlify.app/sitemap.xml

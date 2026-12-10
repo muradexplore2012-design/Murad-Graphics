@@ -1,12 +1,41 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, ShoppingCart, Download, Gift, Palette, Monitor, Gamepad2, Sparkles, Layers } from 'lucide-react';
+import { Heart, ShoppingCart, Download, Gift, Sparkles } from 'lucide-react';
 import { Product } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
 import { useWishlist } from '../../contexts/WishlistContext';
 import { LoginRequiredModal } from './LoginRequiredModal';
-import { getAssetKindMeta } from '../../utils/productClassify';
+import { getAssetKindMeta, formatCategoryDisplayName, AssetKind } from '../../utils/productClassify';
+
+const KindShapeIcon: React.FC<{ kind: AssetKind; className?: string }> = ({ kind, className = 'w-3 h-3 shrink-0' }) => {
+  if (kind === 'game') {
+    return (
+      <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+        <path d="M16.5 6H7.5C4.46 6 2 8.46 2 11.5c0 2.75 1.88 5.2 4.35 5.83.95.24 1.94-.18 2.47-1.01L10 14.5h4l1.18 1.82c.53.83 1.52 1.25 2.47 1.01C20.12 16.7 22 14.25 22 11.5 22 8.46 19.54 6 16.5 6zM9 12.25H7.75V13.5h-1.5v-1.25H5v-1.5h1.25V9.5h1.5v1.25H9v1.5zm6.5.25a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm2-2a1 1 0 1 1 0-2 1 1 0 0 1 0 2z" />
+      </svg>
+    );
+  }
+  if (kind === 'software') {
+    return (
+      <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+        <path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6l2 2v1H8v-1l2-2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 4v8h16V8H4z" />
+      </svg>
+    );
+  }
+  if (kind === 'templates') {
+    return (
+      <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+        <path d="M12 2L2 7l10 5 10-5-10-5zm0 12.5L4.16 10.58 2 11.67 12 16.67l10-5-2.16-1.09L12 14.5zm0 4L4.16 14.58 2 15.67 12 20.67l10-5-2.16-1.09L12 18.5z" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M18.37 2.63a2.12 2.12 0 0 1 3 3L19 8l-3-3 2.37-2.37zM14.5 6.5l3 3-9.8 9.8-3.7.7.7-3.7 9.8-9.8z" />
+    </svg>
+  );
+};
 
 interface ProductCardProps {
   product: Product;
@@ -24,16 +53,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const inCart = isInCart(product.id);
   const productLink = `/product/${product.slug || product.id}`;
   const assetMeta = getAssetKindMeta(product);
-
-  const KindIcon =
-    assetMeta.kind === 'game'
-      ? Gamepad2
-      : assetMeta.kind === 'software'
-      ? Monitor
-      : assetMeta.kind === 'templates'
-      ? Layers
-      : Palette;
-
+  const categoryLabel = formatCategoryDisplayName(product.categoryName) || assetMeta.shortLabel;
   const displayFormats = (product.formats || []).slice(0, 2);
   const discountPercent =
     !product.isFree && product.comparePrice && product.comparePrice > product.price
@@ -112,10 +132,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       <div className="p-2.5 sm:p-4 flex flex-col text-left flex-1 justify-between gap-2">
 
         {/* Asset Type / Category Pill & File Format Chips (Below Image - Never blocks thumbnail!) */}
-        <div className="flex items-center justify-between gap-1 min-h-[20px]">
-          <span className={`inline-flex items-center gap-1 text-[9.5px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md border truncate max-w-[66%] ${assetMeta.chipClass}`}>
-            <KindIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
-            <span className="truncate">{product.categoryName || assetMeta.shortLabel}</span>
+        <div className="flex items-center justify-between gap-1.5 min-h-[20px]">
+          <span className={`inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full truncate max-w-[68%] ${assetMeta.slimPillClass}`}>
+            <KindShapeIcon kind={assetMeta.kind} className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
+            <span className="truncate">{categoryLabel}</span>
           </span>
 
           {displayFormats.length > 0 && (
@@ -123,7 +143,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               {displayFormats.slice(0, 1).map((fmt, idx) => (
                 <span
                   key={idx}
-                  className="sm:hidden text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200/70 uppercase"
+                  className="sm:hidden text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 uppercase tracking-wide"
                 >
                   {fmt}
                 </span>
@@ -131,7 +151,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               {displayFormats.map((fmt, idx) => (
                 <span
                   key={idx}
-                  className="hidden sm:inline-block text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200/70 uppercase"
+                  className="hidden sm:inline-block text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 uppercase tracking-wide"
                 >
                   {fmt}
                 </span>
@@ -148,10 +168,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         </Link>
 
         {/* Price / Free Meta Row */}
-        <div className="flex items-baseline justify-between gap-2 pt-1 border-t border-slate-100">
+        <div className="flex items-center justify-between gap-2 pt-2 pb-0.5 border-t border-slate-100">
           {!product.isFree ? (
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-lg sm:text-xl font-black text-[#7a00ea] tracking-tight">
+            <div className="flex items-baseline gap-1.5 min-w-0">
+              <span className="text-xl sm:text-[22px] font-black text-[#7a00ea] tracking-tight leading-none">
                 ৳{product.price}
               </span>
               {product.comparePrice && product.comparePrice > product.price ? (
@@ -161,17 +181,21 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               ) : null}
             </div>
           ) : (
-            <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-extrabold text-emerald-600">
-              <Sparkles className="w-3 h-3" />
-              <span>Free Download</span>
+            <span className="inline-flex items-center gap-1.5 text-sm sm:text-[15px] font-black text-emerald-600 leading-none">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span>Free</span>
             </span>
           )}
 
-          {product.fileSizeText && (
-            <span className="text-[10px] font-semibold text-slate-400 truncate max-w-[75px]">
-              {product.fileSizeText}
+          <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] sm:text-[11px] font-bold shrink-0">
+            <svg viewBox="0 0 24 24" className="w-3 h-3 shrink-0" fill="currentColor" aria-hidden="true">
+              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+            </svg>
+            <span className="sm:hidden">{product.fileSizeText || 'Instant'}</span>
+            <span className="hidden sm:inline">
+              {product.fileSizeText ? `${product.fileSizeText} • Instant` : 'Instant Access'}
             </span>
-          )}
+          </span>
         </div>
 
         {/* Action Button & Wishlist */}
@@ -179,7 +203,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           <button
             type="button"
             onClick={handleBuyNow}
-            className="flex-1 min-w-0 py-2 sm:py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#7a00ea] to-indigo-600 hover:from-[#6800c9] hover:to-indigo-700 text-white font-bold text-xs sm:text-[13px] flex items-center justify-center gap-1.5 transition-all duration-200 shadow-xs hover:shadow-md active:scale-[0.98] cursor-pointer"
+            className="flex-1 min-w-0 py-2.5 sm:py-3 px-3 rounded-xl bg-gradient-to-r from-[#7a00ea] to-indigo-600 hover:from-[#6800c9] hover:to-indigo-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all duration-200 shadow-xs hover:shadow-md active:scale-[0.98] cursor-pointer"
           >
             {product.isFree ? (
               <>
@@ -205,7 +229,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               }
               toggleWishlist(product);
             }}
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shrink-0 transition-all duration-200 active:scale-95 cursor-pointer ${
+            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl border flex items-center justify-center shrink-0 transition-all duration-200 active:scale-95 cursor-pointer ${
               isFavorited
                 ? 'text-[#7a00ea] border-purple-300 bg-purple-50'
                 : 'border-slate-200 bg-white text-slate-500 hover:text-[#7a00ea] hover:border-purple-200 hover:bg-purple-50/50'

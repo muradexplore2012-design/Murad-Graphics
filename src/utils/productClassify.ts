@@ -8,7 +8,29 @@ export interface AssetKindMeta {
   shortLabel: string;
   badgeClass: string;
   chipClass: string;
+  slimPillClass: string;
   accentText: string;
+}
+
+/**
+ * Normalizes common spelling typos in stored category names for clean storefront display.
+ */
+export function formatCategoryDisplayName(name?: string): string {
+  if (!name) return '';
+  return name
+    .replace(/\bdesing\b/gi, (m) =>
+      m === m.toUpperCase() ? 'DESIGN' : m[0] === m[0].toUpperCase() ? 'Design' : 'design'
+    )
+    .replace(/\bsoftwer\b/gi, (m) =>
+      m === m.toUpperCase() ? 'SOFTWARE' : m[0] === m[0].toUpperCase() ? 'Software' : 'software'
+    )
+    .replace(/\btemplet(s?)\b/gi, (m, suffix) =>
+      m === m.toUpperCase()
+        ? `TEMPLATE${suffix.toUpperCase()}`
+        : m[0] === m[0].toUpperCase()
+        ? `Template${suffix}`
+        : `template${suffix}`
+    );
 }
 
 /**
@@ -51,6 +73,7 @@ const ASSET_KIND_META: Record<AssetKind, AssetKindMeta> = {
     shortLabel: 'Design Resource',
     badgeClass: 'bg-purple-950/85 text-purple-100 border-purple-400/40',
     chipClass: 'bg-purple-50 text-[#7a00ea] border-purple-200/80',
+    slimPillClass: 'bg-purple-50/90 text-[#7a00ea]',
     accentText: 'text-[#7a00ea]',
   },
   templates: {
@@ -59,6 +82,7 @@ const ASSET_KIND_META: Record<AssetKind, AssetKindMeta> = {
     shortLabel: 'Templates',
     badgeClass: 'bg-amber-950/85 text-amber-100 border-amber-400/40',
     chipClass: 'bg-amber-50 text-amber-700 border-amber-200/80',
+    slimPillClass: 'bg-amber-50/90 text-amber-700',
     accentText: 'text-amber-600',
   },
   software: {
@@ -67,6 +91,7 @@ const ASSET_KIND_META: Record<AssetKind, AssetKindMeta> = {
     shortLabel: 'Software',
     badgeClass: 'bg-sky-950/85 text-sky-100 border-sky-400/40',
     chipClass: 'bg-sky-50 text-sky-700 border-sky-200/80',
+    slimPillClass: 'bg-sky-50/90 text-sky-700',
     accentText: 'text-sky-600',
   },
   game: {
@@ -75,6 +100,7 @@ const ASSET_KIND_META: Record<AssetKind, AssetKindMeta> = {
     shortLabel: 'PC Game',
     badgeClass: 'bg-indigo-950/85 text-indigo-100 border-indigo-400/40',
     chipClass: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+    slimPillClass: 'bg-indigo-50/90 text-indigo-700',
     accentText: 'text-indigo-600',
   },
 };

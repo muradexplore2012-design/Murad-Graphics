@@ -13,8 +13,8 @@ export interface SEOProps {
 const DEFAULT_TITLE = 'Pixzen BD | Graphic Resources, Software & Game';
 const DEFAULT_DESC = 'A digital marketplace for graphic design resources, editable design files, software and apps.';
 const DEFAULT_KEYWORDS = 'vyrqonix, Pixzen BD, Free Game Download, Free PC Games, Free Design, Free Graphic Design, softwer, pc softwe, PC Software, Free Software Download, admibe illustetor, Adobe Illustrator, Adobe Photoshop, Graphic Templates, Vector, PSD, Mockups, Software Download, Digital Marketplace, Murad Graphics, Bangladesh';
-const SITE_URL = 'https://vyrqonix.netlify.app';
-const DEFAULT_OG_IMAGE = 'https://vyrqonix.netlify.app/og-image.png';
+const SITE_URL = 'https://pixzenbd.netlify.app';
+const DEFAULT_OG_IMAGE = 'https://pixzenbd.netlify.app/og-image.png';
 
 export function useSEO(props: SEOProps) {
   useEffect(() => {

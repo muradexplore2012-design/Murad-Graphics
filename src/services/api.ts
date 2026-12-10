@@ -286,13 +286,14 @@ export const getProducts = async (options?: {
   isNewArrival?: boolean;
   limitCount?: number;
   onlyActive?: boolean;
+  forceRefresh?: boolean;
 }): Promise<Product[]> => {
   try {
     let allProducts: Product[];
 
     if (options?.onlyActive !== false) {
-      // Check fast cache for active products
-      const cached = fastCacheGet<Product[]>('active_products', 60_000);
+      // Check fast cache for active products unless forceRefresh is requested
+      const cached = !options?.forceRefresh ? fastCacheGet<Product[]>('active_products', 60_000) : null;
       if (cached) {
         allProducts = cached;
       } else if (inFlightPromises.has('active_products')) {
@@ -452,6 +453,19 @@ export const cleanUndefined = <T extends Record<string, any>>(obj: T): T => {
   return cleaned as T;
 };
 
+export const clearProductCaches = () => {
+  fastCacheInvalidate('active_products');
+  fastCacheInvalidate('home_products');
+  try {
+    localStorage.removeItem('mg_cache_home_products');
+    sessionStorage.removeItem('mg_cache_home_products');
+    localStorage.setItem('mg_products_last_updated', Date.now().toString());
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('mg_products_updated'));
+    }
+  } catch {}
+};
+
 export const createProduct = async (productData: Omit<Product, "id" | "createdAt" | "updatedAt" | "downloadCount" | "purchaseCount">): Promise<string> => {
   const now = new Date().toISOString();
   const cleanedData = cleanUndefined(productData);
@@ -462,8 +476,7 @@ export const createProduct = async (productData: Omit<Product, "id" | "createdAt
     createdAt: now,
     updatedAt: now
   });
-  fastCacheInvalidate('active_products');
-  fastCacheInvalidate('home_products');
+  clearProductCaches();
   return docRef.id;
 };
 
@@ -474,15 +487,13 @@ export const updateProduct = async (id: string, updates: Partial<Product>): Prom
     ...cleanedUpdates,
     updatedAt: new Date().toISOString()
   });
-  fastCacheInvalidate('active_products');
-  fastCacheInvalidate('home_products');
+  clearProductCaches();
 };
 
 export const deleteProduct = async (id: string): Promise<void> => {
   const docRef = doc(db, "products", id);
   await deleteDoc(docRef);
-  fastCacheInvalidate('active_products');
-  fastCacheInvalidate('home_products');
+  clearProductCaches();
 };
 
 // ==================== CATEGORIES ====================

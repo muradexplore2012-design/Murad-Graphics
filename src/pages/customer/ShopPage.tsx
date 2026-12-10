@@ -16,7 +16,7 @@ import { ProductCard } from '../../components/ui/ProductCard';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ProductCardSkeleton } from '../../components/ui/Skeletons';
 import { useSEO } from '../../hooks/useSEO';
-import { getProductAssetKind } from '../../utils/productClassify';
+import { getProductAssetKind, formatCategoryDisplayName } from '../../utils/productClassify';
 
 export const ShopPage: React.FC = () => {
   useSEO({
@@ -57,7 +57,7 @@ export const ShopPage: React.FC = () => {
   // Filter state
   const selectedCategory = searchParams.get('category') || '';
   const selectedProductType = (searchParams.get('productType') || '').toLowerCase();
-  const priceType = searchParams.get('type') || 'all'; // 'all' | 'free' | 'paid'
+  const priceType = searchParams.get('type') || searchParams.get('price') || 'all'; // 'all' | 'free' | 'paid'
   const searchQuery = searchParams.get('search') || '';
   const sortBy = searchParams.get('sort') || 'newest'; // 'newest' | 'price_asc' | 'price_desc' | 'popular'
 
@@ -66,7 +66,7 @@ export const ShopPage: React.FC = () => {
       setLoading(true);
       try {
         const [prodList, catList] = await Promise.all([
-          getProducts({ onlyActive: true }),
+          getProducts({ onlyActive: true, forceRefresh: true }),
           getCategories(true)
         ]);
         setProducts(prodList);
@@ -148,6 +148,36 @@ export const ShopPage: React.FC = () => {
 
   const activeFilterCount = (selectedCategory ? 1 : 0) + (selectedProductType ? 1 : 0) + (priceType !== 'all' ? 1 : 0) + (searchQuery ? 1 : 0);
 
+  const isAllCategoriesActive = !selectedCategory && !selectedProductType && !searchQuery;
+
+  const isCategoryMatched = (c: Category) => {
+    const cName = c.name.toLowerCase();
+    const q = searchQuery.toLowerCase();
+    const isMatchedByType =
+      !selectedCategory &&
+      ((selectedProductType === 'game' && cName.includes('game')) ||
+        (selectedProductType === 'software' && (cName.includes('software') || cName.includes('softwer'))) ||
+        (selectedProductType === 'design' && (cName.includes('design') || cName.includes('desing'))) ||
+        (q === 'game' && cName.includes('game')) ||
+        (q === 'software' && (cName.includes('software') || cName.includes('softwer'))));
+    return selectedCategory === c.id || selectedCategory === c.slug || isMatchedByType;
+  };
+
+  const selectAllCategories = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('category');
+    next.delete('productType');
+    setSearchParams(next);
+  };
+
+  const selectCategory = (categoryId: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('productType');
+    next.delete('search');
+    next.set('category', categoryId);
+    setSearchParams(next);
+  };
+
   return (
     <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       
@@ -207,53 +237,14 @@ export const ShopPage: React.FC = () => {
               )}
             </div>
 
-            {/* Pricing Filter */}
-            <div className="space-y-2.5">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Pricing Type</label>
-              <div className="flex flex-col gap-1.5 text-xs font-medium text-slate-700">
-                <button
-                  onClick={() => updateFilter('type', 'all')}
-                  className={`flex items-center justify-between px-3 py-2 rounded-xl text-left transition-all ${
-                    priceType === 'all' ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50'
-                  }`}
-                >
-                  <span>All Items</span>
-                  {priceType === 'all' && <Check className="w-3.5 h-3.5 text-blue-600" />}
-                </button>
-                <button
-                  onClick={() => updateFilter('type', 'free')}
-                  className={`flex items-center justify-between px-3 py-2 rounded-xl text-left transition-all ${
-                    priceType === 'free' ? 'bg-emerald-50 text-emerald-700 font-bold' : 'hover:bg-slate-50'
-                  }`}
-                >
-                  <span>Free Only</span>
-                  {priceType === 'free' && <Check className="w-3.5 h-3.5 text-emerald-600" />}
-                </button>
-                <button
-                  onClick={() => updateFilter('type', 'paid')}
-                  className={`flex items-center justify-between px-3 py-2 rounded-xl text-left transition-all ${
-                    priceType === 'paid' ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50'
-                  }`}
-                >
-                  <span>Paid Only (BDT)</span>
-                  {priceType === 'paid' && <Check className="w-3.5 h-3.5 text-blue-600" />}
-                </button>
-              </div>
-            </div>
-
             {/* Categories Filter */}
-            <div className="space-y-2.5 pt-4 border-t border-slate-100">
+            <div className="space-y-2.5">
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Categories</label>
               <div className="flex flex-col gap-1 max-h-56 overflow-y-auto no-scrollbar text-xs font-medium text-slate-700">
                 <button
-                  onClick={() => {
-                    const next = new URLSearchParams(searchParams);
-                    next.delete('category');
-                    next.delete('productType');
-                    setSearchParams(next);
-                  }}
+                  onClick={selectAllCategories}
                   className={`px-3 py-2 rounded-xl text-left transition-all ${
-                    !selectedCategory && !selectedProductType && !searchQuery
+                    isAllCategoriesActive
                       ? 'bg-blue-50 text-blue-700 font-bold'
                       : 'hover:bg-slate-50'
                   }`}
@@ -261,31 +252,16 @@ export const ShopPage: React.FC = () => {
                   All Categories
                 </button>
                 {categories.map((c) => {
-                  const cName = c.name.toLowerCase();
-                  const q = searchQuery.toLowerCase();
-                  const isMatchedByType =
-                    !selectedCategory &&
-                    ((selectedProductType === 'game' && cName.includes('game')) ||
-                      (selectedProductType === 'software' && (cName.includes('software') || cName.includes('softwer'))) ||
-                      (selectedProductType === 'design' && (cName.includes('design') || cName.includes('desing'))) ||
-                      (q === 'game' && cName.includes('game')) ||
-                      (q === 'software' && (cName.includes('software') || cName.includes('softwer'))));
-                  const isActiveCat = selectedCategory === c.id || selectedCategory === c.slug || isMatchedByType;
+                  const isActiveCat = isCategoryMatched(c);
                   return (
                     <button
                       key={c.id}
-                      onClick={() => {
-                        const next = new URLSearchParams(searchParams);
-                        next.delete('productType');
-                        next.delete('search');
-                        next.set('category', c.id);
-                        setSearchParams(next);
-                      }}
+                      onClick={() => selectCategory(c.id)}
                       className={`px-3 py-2 rounded-xl text-left transition-all flex items-center justify-between ${
                         isActiveCat ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50'
                       }`}
                     >
-                      <span className="truncate">{c.name}</span>
+                      <span className="truncate">{formatCategoryDisplayName(c.name)}</span>
                       {isActiveCat && <Check className="w-3.5 h-3.5 text-blue-600" />}
                     </button>
                   );
@@ -360,60 +336,38 @@ export const ShopPage: React.FC = () => {
                 </button>
               </div>
 
-              {/* Pricing filter */}
-              <div className="space-y-2">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Pricing</span>
-                <div className="space-y-1">
-                  {[
-                    { id: 'all', label: 'All Items' },
-                    { id: 'free', label: 'Free Only' },
-                    { id: 'paid', label: 'Paid Only (BDT)' },
-                  ].map((t) => (
-                    <button
-                      key={t.id}
-                      onClick={() => updateFilter('type', t.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                        priceType === t.id 
-                          ? 'bg-[#7a00ea] text-white shadow-sm' 
-                          : 'hover:bg-slate-100 text-slate-700'
-                      }`}
-                    >
-                      <span>{t.label}</span>
-                      {priceType === t.id && <Check className="w-4 h-4 text-white" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* Category filter */}
               <div className="space-y-2">
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Category</span>
                 <div className="space-y-1 max-h-52 overflow-y-auto pr-1">
                   <button
-                    onClick={() => updateFilter('category', '')}
+                    onClick={selectAllCategories}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                      !selectedCategory 
+                      isAllCategoriesActive
                         ? 'bg-[#7a00ea] text-white shadow-sm' 
                         : 'hover:bg-slate-100 text-slate-700'
                     }`}
                   >
                     <span>All Categories</span>
-                    {!selectedCategory && <Check className="w-4 h-4 text-white" />}
+                    {isAllCategoriesActive && <Check className="w-4 h-4 text-white" />}
                   </button>
-                  {categories.map((c) => (
-                    <button
-                      key={c.id}
-                      onClick={() => updateFilter('category', c.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                        selectedCategory === c.id 
-                          ? 'bg-[#7a00ea] text-white shadow-sm' 
-                          : 'hover:bg-slate-100 text-slate-700'
-                      }`}
-                    >
-                      <span className="truncate">{c.name}</span>
-                      {selectedCategory === c.id && <Check className="w-4 h-4 text-white" />}
-                    </button>
-                  ))}
+                  {categories.map((c) => {
+                    const isActiveCat = isCategoryMatched(c);
+                    return (
+                      <button
+                        key={c.id}
+                        onClick={() => selectCategory(c.id)}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                          isActiveCat
+                            ? 'bg-[#7a00ea] text-white shadow-sm' 
+                            : 'hover:bg-slate-100 text-slate-700'
+                        }`}
+                      >
+                        <span className="truncate">{formatCategoryDisplayName(c.name)}</span>
+                        {isActiveCat && <Check className="w-4 h-4 text-white" />}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>

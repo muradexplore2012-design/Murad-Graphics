@@ -23,6 +23,7 @@ import { getCategories, getSiteSettings, DEFAULT_SITE_SETTINGS } from '../../ser
 import { Category, SiteSettings } from '../../types';
 import { CategoryIcon } from '../ui/CategoryIcon';
 import { LoginRequiredModal } from '../ui/LoginRequiredModal';
+import { formatCategoryDisplayName } from '../../utils/productClassify';
 
 // Demo categories matching user reference screenshot when categories are loading or empty
 const sampleCategories: { id: string; name: string; slug: string }[] = [
@@ -398,7 +399,7 @@ export const Header: React.FC = () => {
                 </Link>
 
                 <Link
-                  to="/shop"
+                  to="/shop?productType=design"
                   className={`px-2.5 lg:px-3.5 py-1.5 rounded-full transition-all ${
                     isActiveRoute('/shop') &&
                     !location.search.toLowerCase().includes('game') &&
@@ -652,7 +653,7 @@ export const Header: React.FC = () => {
                   onClick={() => setCategoriesDrawerOpen(false)}
                   className="block px-3 py-2 text-[15px] font-semibold text-slate-800 hover:text-[#7a00ea] hover:bg-slate-50 rounded-xl transition-colors"
                 >
-                  {c.name}
+                  {formatCategoryDisplayName(c.name)}
                 </Link>
               ))}
 

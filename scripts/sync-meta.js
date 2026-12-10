@@ -81,9 +81,9 @@ async function syncMeta() {
       html = html.replace(/<meta name="twitter:description" content=".*?" \/>/i, `<meta name="twitter:description" content="${siteDescription}" />`);
 
       // Ensure og:image and twitter:image use high-resolution 1200x630 og-image.png
-      html = html.replace(/<meta property="og:image" content=".*?" \/>/i, `<meta property="og:image" content="https://vyrqonix.netlify.app/og-image.png" />`);
-      html = html.replace(/<meta property="og:image:secure_url" content=".*?" \/>/i, `<meta property="og:image:secure_url" content="https://vyrqonix.netlify.app/og-image.png" />`);
-      html = html.replace(/<meta name="twitter:image" content=".*?" \/>/i, `<meta name="twitter:image" content="https://vyrqonix.netlify.app/og-image.png" />`);
+      html = html.replace(/<meta property="og:image" content=".*?" \/>/i, `<meta property="og:image" content="https://pixzenbd.netlify.app/og-image.png" />`);
+      html = html.replace(/<meta property="og:image:secure_url" content=".*?" \/>/i, `<meta property="og:image:secure_url" content="https://pixzenbd.netlify.app/og-image.png" />`);
+      html = html.replace(/<meta name="twitter:image" content=".*?" \/>/i, `<meta name="twitter:image" content="https://pixzenbd.netlify.app/og-image.png" />`);
 
       // Google verification tag
       if (googleVerification) {
