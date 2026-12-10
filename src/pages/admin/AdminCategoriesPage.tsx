@@ -469,7 +469,6 @@ export const AdminCategoriesPage: React.FC = () => {
               <table className="w-full text-left text-xs text-slate-600">
                 <thead className="text-[10px] uppercase font-bold text-slate-500 border-b border-slate-200">
                   <tr>
-                    <th className="pb-3 px-2">Icon</th>
                     <th className="pb-3 px-2">Name</th>
                     <th className="pb-3 px-2">Slug</th>
                     <th className="pb-3 px-2 text-center">Order</th>
@@ -481,11 +480,6 @@ export const AdminCategoriesPage: React.FC = () => {
                     const specProfile = getCategorySpecProfile(c.name, c.slug, c);
                     return (
                     <tr key={c.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-2">
-                        <div className="w-10 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-blue-400 shadow-xs overflow-hidden">
-                          <CategoryIcon image={c.image} icon={c.icon} className="w-4 h-4 text-blue-400" imgClassName="w-full h-full object-cover" />
-                        </div>
-                      </td>
                       <td className="py-3 px-2 font-bold text-slate-900">
                         {c.name}
                         <span className="block text-[10px] font-medium text-purple-600 truncate max-w-[220px] mt-0.5">
