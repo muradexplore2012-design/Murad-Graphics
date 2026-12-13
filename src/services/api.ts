@@ -747,10 +747,12 @@ export const updateOrderStatus = async (orderId: string, status: Order["paymentS
 export const deleteOrder = async (orderId: string): Promise<void> => {
   if (orderId.startsWith('ent_')) {
     const rawId = orderId.replace('ent_', '');
-    await deleteDoc(doc(db, "downloadEntitlements", rawId)).catch(() => {});
+    await deleteDoc(doc(db, "downloadEntitlements", rawId));
   } else {
-    await deleteDoc(doc(db, "orders", orderId)).catch(() => {});
-    await deleteDoc(doc(db, "downloadEntitlements", orderId)).catch(() => {});
+    await Promise.all([
+      deleteDoc(doc(db, "orders", orderId)),
+      deleteDoc(doc(db, "downloadEntitlements", orderId)).catch(() => {}),
+    ]);
   }
 };
 

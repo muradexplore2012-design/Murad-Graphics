@@ -82,18 +82,21 @@ export const AdminOrdersPage: React.FC = () => {
 
   const handleDeleteOrder = async (orderId: string, orderNumber: string) => {
     if (window.confirm(`Are you sure you want to permanently delete Order #${orderNumber}? This action cannot be undone.`)) {
+      const previousOrders = orders;
+      // Optimistically remove from UI immediately for instant feedback
+      setOrders(prev => prev.filter(o => o.id !== orderId));
       try {
         await deleteOrder(orderId);
-        await recordAuditLog({
+        recordAuditLog({
           adminUid: user?.uid || '',
           adminEmail: user?.email || '',
           action: 'DELETE_ORDER',
           targetType: 'ORDER',
           targetId: orderId,
           details: { orderNumber }
-        });
-        setOrders(orders.filter(o => o.id !== orderId));
+        }).catch(() => {});
       } catch (err: any) {
+        setOrders(previousOrders);
         alert("Failed to delete order: " + err.message);
       }
     }
