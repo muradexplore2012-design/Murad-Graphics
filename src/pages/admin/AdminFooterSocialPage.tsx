@@ -937,7 +937,7 @@ export const AdminFooterSocialPage: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  value={settings.footerCopyrightText || '© {year} {siteName}. All rights reserved.'}
+                  value={settings.footerCopyrightText ?? '© {year} {siteName}. All rights reserved.'}
                   onChange={(e) => setSettings({ ...settings, footerCopyrightText: e.target.value })}
                   placeholder="© {year} {siteName}. All rights reserved."
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
@@ -945,6 +945,12 @@ export const AdminFooterSocialPage: React.FC = () => {
                 <span className="text-[10px] text-slate-400 mt-1 block">
                   Tip: Use &#123;year&#125; and &#123;siteName&#125; placeholders for dynamic auto-updating.
                 </span>
+                <div className="mt-1.5 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/70 rounded-lg px-2.5 py-1.5">
+                  <span className="font-semibold text-slate-500 mr-1.5">Preview:</span>
+                  {(settings.footerCopyrightText ?? '© {year} {siteName}. All rights reserved.')
+                    .replaceAll('{year}', new Date().getFullYear().toString())
+                    .replaceAll('{siteName}', settings.siteName || 'Pixzen BD')}
+                </div>
               </div>
 
               <div>

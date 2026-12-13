@@ -67,8 +67,8 @@ export const Footer: React.FC = () => {
   };
 
   const copyrightText = (settings.footerCopyrightText || "© {year} {siteName}. All rights reserved.")
-    .replace('{year}', new Date().getFullYear().toString())
-    .replace('{siteName}', settings.siteName || 'Pixzen BD');
+    .replaceAll('{year}', new Date().getFullYear().toString())
+    .replaceAll('{siteName}', settings.siteName || 'Pixzen BD');
 
   const designerPrefix = settings.footerDesignerPrefix || "Design by";
   const designerName = settings.footerDesignerName || "Murad Rahman";
