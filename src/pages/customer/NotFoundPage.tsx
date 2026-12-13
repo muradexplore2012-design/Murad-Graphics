@@ -7,7 +7,7 @@ export const NotFoundPage: React.FC = () => {
     <div className="min-h-[70vh] flex items-center justify-center px-4 py-16 text-center">
       <div className="max-w-md space-y-6">
         <img
-          src="/logo.png"
+          src="/pixzen-logo.png"
           alt="Pixzen BD"
           className="w-16 h-16 mx-auto object-contain rounded-2xl shadow-sm"
         />

@@ -208,7 +208,7 @@ export const AdminLoginPage: React.FC = () => {
         
         <div className="text-center space-y-2">
           <img
-            src="/logo.png"
+            src="/pixzen-logo.png"
             alt="Pixzen BD Admin"
             className="h-16 w-auto mx-auto object-contain"
           />

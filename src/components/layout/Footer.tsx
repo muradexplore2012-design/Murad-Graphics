@@ -126,13 +126,10 @@ export const Footer: React.FC = () => {
             <div className="md:col-span-2 lg:col-span-2 space-y-4">
               <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group">
                 <img 
-                  src="/logo.png" 
+                  src="/pixzen-logo.png" 
                   alt={settings.siteName || "Pixzen BD"} 
                   className="h-8 sm:h-9 w-auto object-contain drop-shadow-[0_1px_4px_rgba(59,130,246,0.14)]"
                 />
-                <span className="text-2xl font-black tracking-tight text-slate-900 leading-none">
-                  Vyr<span className="text-blue-600">qonix</span>
-                </span>
               </Link>
               <p className="text-sm text-slate-500 leading-relaxed max-w-sm">
                 {settings.siteDescription}
@@ -274,13 +271,10 @@ export const Footer: React.FC = () => {
           {/* 1. Brand Logo & Name */}
           <Link to="/" className="inline-flex items-center gap-2">
             <img 
-              src="/logo.png" 
+              src="/pixzen-logo.png" 
               alt={settings.siteName || "Pixzen BD"} 
               className="h-7 w-auto object-contain drop-shadow-[0_1px_3px_rgba(59,130,246,0.14)]"
             />
-            <span className="font-black text-xl tracking-tight text-slate-900 leading-none">
-              Vyr<span className="text-blue-600">qonix</span>
-            </span>
           </Link>
 
           {/* 2. Direct Contact hotline & email in one neat line */}
