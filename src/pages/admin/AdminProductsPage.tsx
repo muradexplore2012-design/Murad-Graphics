@@ -9,8 +9,9 @@ import {
 } from '../../services/api';
 import { Product } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
-import { Plus, Search, Edit2, Trash2, HardDrive, ExternalLink, Sparkles, Pin } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, HardDrive, ExternalLink, Sparkles, Pin, FileEdit } from 'lucide-react';
 import { TableSkeleton } from '../../components/ui/Skeletons';
+import { getProductDrafts, deleteProductDraft, ProductDraft } from '../../utils/productDrafts';
 
 const ADMIN_PRODUCTS_CACHE_KEY = 'mg_admin_products_cache_v1';
 
@@ -25,6 +26,7 @@ export const AdminProductsPage: React.FC = () => {
   });
   const [loading, setLoading] = useState(() => !localStorage.getItem(ADMIN_PRODUCTS_CACHE_KEY));
   const [search, setSearch] = useState('');
+  const [drafts, setDrafts] = useState<ProductDraft[]>(() => getProductDrafts());
 
   const loadProducts = async () => {
     try {
@@ -97,9 +99,19 @@ export const AdminProductsPage: React.FC = () => {
         .map(p => p.id === product.id ? { ...p, isPinned: nextPinned, pinnedAt: nextPinnedAt } : p)
         .sort(compareProductsWithPinned);
       setProducts(nextList);
-      try { localStorage.setItem(ADMIN_PRODUCTS_CACHE_KEY, JSON.stringify(nextList)); } catch {}
+      try {
+        localStorage.setItem(ADMIN_PRODUCTS_CACHE_KEY, JSON.stringify(nextList));
+        localStorage.setItem('mg_cache_home_products', JSON.stringify(nextList.filter(p => p.isActive !== false)));
+      } catch {}
     } catch (e: any) {
       alert("Failed to update pin status: " + e.message);
+    }
+  };
+
+  const handleDeleteDraft = (draftId: string, title: string) => {
+    if (window.confirm(`Delete draft "${title || 'Untitled Draft'}"?`)) {
+      deleteProductDraft(draftId);
+      setDrafts(getProductDrafts());
     }
   };
 
@@ -137,6 +149,71 @@ export const AdminProductsPage: React.FC = () => {
           className="bg-transparent border-none text-xs text-slate-900 placeholder-slate-400 focus:outline-none w-full"
         />
       </div>
+
+      {/* Saved Drafts Section */}
+      {drafts.length > 0 && (
+        <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <FileEdit className="w-4 h-4 text-amber-600" />
+              <h2 className="text-sm font-bold text-slate-900">
+                Saved Drafts ({drafts.length})
+              </h2>
+            </div>
+            <span className="text-[11px] text-amber-700 font-medium">
+              Auto-saved locally — not published yet
+            </span>
+          </div>
+
+          <div className="divide-y divide-amber-200/70 bg-white rounded-xl border border-amber-200/80 overflow-hidden">
+            {drafts.map((draft) => {
+              const title = draft.data.name?.trim() || 'Untitled Draft';
+              const updatedLabel = draft.updatedAt
+                ? new Date(draft.updatedAt).toLocaleString()
+                : '';
+              return (
+                <div
+                  key={draft.draftId}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                        DRAFT
+                      </span>
+                      <p className="text-xs font-bold text-slate-900 truncate">
+                        {title}
+                      </p>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Last saved: {updatedLabel}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Link
+                      to={`/admin/products/new?draft=${encodeURIComponent(draft.draftId)}`}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                      <span>Edit & Publish</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteDraft(draft.draftId, title)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition-colors"
+                      title="Delete Draft"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Products Display (Responsive: Mobile Cards + Desktop Table) */}
       {loading ? (

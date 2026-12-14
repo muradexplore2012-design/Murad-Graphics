@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getSiteSettings, DEFAULT_SITE_SETTINGS } from '../../services/api';
 import { SiteSettings } from '../../types';
-import { ShieldCheck, Phone, Mail, MapPin } from 'lucide-react';
+import { ShieldCheck, Phone, Mail, MapPin, Sparkles, Zap, Layers, Cpu, ArrowRight } from 'lucide-react';
 import { useSEO } from '../../hooks/useSEO';
 
 export const AboutPage: React.FC = () => {
@@ -14,10 +15,93 @@ export const AboutPage: React.FC = () => {
   useEffect(() => { getSiteSettings().then(setSettings); }, []);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-6">
-      <h1 className="text-3xl font-extrabold text-slate-900">About Pixzen BD</h1>
-      <div className="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-sm prose prose-slate max-w-none text-sm text-slate-600 leading-relaxed whitespace-pre-line">
-        {settings.aboutText}
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-5">
+      {/* Modern Digital Hero (Stroke Border Style) */}
+      <div className="p-[1.5px] rounded-3xl bg-gradient-to-r from-purple-500/45 via-blue-500/45 to-cyan-500/45 shadow-sm">
+        <div className="relative overflow-hidden rounded-[22.5px] bg-white text-slate-900 p-7 sm:p-10">
+          <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-8 space-y-4">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 border border-purple-200/80 text-[11px] font-bold text-purple-700 uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5 text-purple-600" />
+                Next-Gen Digital Marketplace
+              </span>
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-slate-900">
+                About{' '}
+                <span className="bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">
+                  {settings.siteName || 'Pixzen BD'}
+                </span>
+              </h1>
+              <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line max-w-2xl">
+                {settings.aboutText}
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  to="/shop"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white text-xs font-bold shadow-sm transition-all"
+                >
+                  <span>Explore Marketplace</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link
+                  to="/contact"
+                  className="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors"
+                >
+                  Contact Support
+                </Link>
+              </div>
+            </div>
+
+            {/* Compact Digital Metrics (Glass Effect) */}
+            <div className="relative lg:col-span-4 grid grid-cols-3 lg:grid-cols-1 gap-2.5">
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-200/40 via-blue-200/35 to-cyan-200/40 rounded-2xl blur-xl pointer-events-none" />
+              <div className="relative p-3.5 rounded-2xl bg-purple-500/10 backdrop-blur-md border border-purple-300/50 shadow-xs">
+                <div className="text-lg font-extrabold text-slate-900">100%</div>
+                <div className="text-[11px] text-slate-600 font-medium">Verified Digital Files</div>
+              </div>
+              <div className="relative p-3.5 rounded-2xl bg-blue-500/10 backdrop-blur-md border border-blue-300/50 shadow-xs">
+                <div className="text-lg font-extrabold text-blue-600">Instant</div>
+                <div className="text-[11px] text-slate-600 font-medium">One-Click Cloud Access</div>
+              </div>
+              <div className="relative p-3.5 rounded-2xl bg-cyan-500/10 backdrop-blur-md border border-cyan-300/50 shadow-xs">
+                <div className="text-lg font-extrabold text-purple-600">24/7</div>
+                <div className="text-[11px] text-slate-600 font-medium">WhatsApp & Email Support</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Modern Bento Highlights */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <div className="group bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs hover:border-purple-200 hover:shadow-md transition-all">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-2 sm:mb-3 group-hover:scale-105 transition-transform">
+            <Layers className="w-4 h-4 sm:w-5 sm:h-5" />
+          </div>
+          <h3 className="text-[11px] sm:text-sm font-bold text-slate-900 leading-tight">Editable Design Assets</h3>
+          <p className="text-[10px] sm:text-xs text-slate-500 mt-1 leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
+            Production-ready AI, EPS, PSD & PNG templates crafted for creators & agencies.
+          </p>
+        </div>
+
+        <div className="group bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs hover:border-blue-200 hover:shadow-md transition-all">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-2 sm:mb-3 group-hover:scale-105 transition-transform">
+            <Cpu className="w-4 h-4 sm:w-5 sm:h-5" />
+          </div>
+          <h3 className="text-[11px] sm:text-sm font-bold text-slate-900 leading-tight">Tested Software & Tools</h3>
+          <p className="text-[10px] sm:text-xs text-slate-500 mt-1 leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
+            Clean, verified creative software and utilities with straightforward setup.
+          </p>
+        </div>
+
+        <div className="group bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs hover:border-emerald-200 hover:shadow-md transition-all">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2 sm:mb-3 group-hover:scale-105 transition-transform">
+            <Zap className="w-4 h-4 sm:w-5 sm:h-5" />
+          </div>
+          <h3 className="text-[11px] sm:text-sm font-bold text-slate-900 leading-tight">Fast & Secure Delivery</h3>
+          <p className="text-[10px] sm:text-xs text-slate-500 mt-1 leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
+            Instant download links unlocked in your account right after order confirmation.
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -33,44 +117,92 @@ export const ContactPage: React.FC = () => {
   useEffect(() => { getSiteSettings().then(setSettings); }, []);
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-8">
-      <div className="text-center space-y-2">
-        <h1 className="text-3xl font-extrabold text-slate-900">Contact Support</h1>
-        <p className="text-xs text-slate-500">Need help with your order or access? Reach out to our Dhaka support desk.</p>
+    <div className="max-w-4xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-4 sm:space-y-6">
+      {/* Clean Centered Support Header */}
+      <div className="text-center space-y-1.5 sm:space-y-2 max-w-xl mx-auto">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[11px] font-bold text-emerald-700 uppercase tracking-wider">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          Support Desk Online
+        </span>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Contact Support
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-500">
+          Need help with your order, download link, or software setup? Reach out to our Dhaka team.
+        </p>
       </div>
 
-      <div className="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
-          <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 flex flex-col items-center">
-            <Phone className="w-6 h-6 text-blue-600 mb-2" />
-            <span className="text-xs text-slate-500 font-medium">Direct Phone</span>
-            <span className="text-xs font-bold text-slate-800 mt-1">{settings.phone}</span>
-          </div>
+      {/* Distinct 2-Column Support Layout */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-5 items-stretch">
+        {/* Left: Direct Contact Channels */}
+        <div className="md:col-span-7 bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xs space-y-2.5 sm:space-y-3 flex flex-col justify-center">
+          <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Direct Channels</h2>
 
-          <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 flex flex-col items-center">
-            <Mail className="w-6 h-6 text-blue-600 mb-2" />
-            <span className="text-xs text-slate-500 font-medium">Support Email</span>
-            <span className="text-xs font-bold text-slate-800 mt-1">{settings.email}</span>
-          </div>
+          <a
+            href={`tel:${settings.phone}`}
+            className="flex items-center gap-4 p-3.5 rounded-2xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200/70 hover:border-blue-200 transition-all group"
+          >
+            <div className="w-10 h-10 rounded-xl bg-blue-100/80 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <Phone className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[11px] text-slate-500 font-medium">Direct Phone</div>
+              <div className="text-xs sm:text-sm font-bold text-slate-900">{settings.phone}</div>
+            </div>
+          </a>
 
-          <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 flex flex-col items-center">
-            <MapPin className="w-6 h-6 text-blue-600 mb-2" />
-            <span className="text-xs text-slate-500 font-medium">Location</span>
-            <span className="text-xs font-bold text-slate-800 mt-1">{settings.address}</span>
+          <a
+            href={`mailto:${settings.email}`}
+            className="flex items-center gap-4 p-3.5 rounded-2xl bg-slate-50 hover:bg-purple-50/70 border border-slate-200/70 hover:border-purple-200 transition-all group"
+          >
+            <div className="w-10 h-10 rounded-xl bg-purple-100/80 text-purple-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <Mail className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[11px] text-slate-500 font-medium">Support Email</div>
+              <div className="text-xs sm:text-sm font-bold text-slate-900 break-all">{settings.email}</div>
+            </div>
+          </a>
+
+          <div className="flex items-center gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div className="w-10 h-10 rounded-xl bg-slate-200/70 text-slate-700 flex items-center justify-center shrink-0">
+              <MapPin className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[11px] text-slate-500 font-medium">Office Location</div>
+              <div className="text-xs sm:text-sm font-bold text-slate-900">{settings.address}</div>
+            </div>
           </div>
         </div>
 
-        <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 text-center">
-          <p className="text-xs text-emerald-800 font-bold">Fast WhatsApp Response Available</p>
-          <a
-            href={`https://wa.me/88${settings.whatsapp.replace(/[^0-9]/g, '')}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-2 inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-sm transition-all"
-          >
-            <img src="/whatsapp.webp" alt="WhatsApp" className="w-4 h-4 rounded object-contain" />
-            Chat on WhatsApp ({settings.whatsapp})
-          </a>
+        {/* Right: WhatsApp Instant Help Card */}
+        <div className="md:col-span-5 bg-emerald-50/80 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-emerald-200/80 flex flex-col justify-between space-y-4 sm:space-y-5">
+          <div className="space-y-3">
+            <div className="w-11 h-11 rounded-2xl bg-white border border-emerald-200 flex items-center justify-center shadow-xs">
+              <img src="/whatsapp.webp" alt="WhatsApp" className="w-6 h-6 object-contain" />
+            </div>
+            <div>
+              <h2 className="text-base font-extrabold text-emerald-950">Instant WhatsApp Help</h2>
+              <p className="text-xs text-emerald-800/80 mt-1 leading-relaxed">
+                Get quick assistance for order verification, Google Drive access, or installation help.
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            <div className="text-[11px] font-semibold text-emerald-700">
+              ⚡ Usually replies in a few minutes
+            </div>
+            <a
+              href={`https://wa.me/88${settings.whatsapp.replace(/[^0-9]/g, '')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-sm transition-all"
+            >
+              <img src="/whatsapp.webp" alt="WhatsApp" className="w-4 h-4 rounded object-contain" />
+              Chat on WhatsApp ({settings.whatsapp})
+            </a>
+          </div>
         </div>
       </div>
     </div>

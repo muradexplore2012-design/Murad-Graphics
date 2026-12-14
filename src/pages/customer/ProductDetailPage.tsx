@@ -506,7 +506,11 @@ export const ProductDetailPage: React.FC = () => {
                   FREE
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">
-                  100% Free Resource
+                  {product.productType === 'software'
+                    ? '100% Free Software'
+                    : product.productType === 'game'
+                      ? '100% Free Game'
+                      : '100% Free Resource'}
                 </span>
               </div>
             ) : (
@@ -533,39 +537,6 @@ export const ProductDetailPage: React.FC = () => {
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               {product.shortDescription}
             </p>
-          )}
-
-          {/* Quick Asset Specs Chips (Formats, File Size, Compatibility) */}
-          {(product.formats?.length > 0 || product.fileSizeText || product.compatibility) && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/70 text-xs">
-              {product.formats && product.formats.length > 0 && (
-                <div className="flex items-center gap-2 min-w-0">
-                  <FileText className="w-4 h-4 text-[#7a00ea] shrink-0" />
-                  <div className="min-w-0">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Formats</span>
-                    <span className="font-bold text-slate-800 truncate block">{product.formats.join(', ')}</span>
-                  </div>
-                </div>
-              )}
-              {product.fileSizeText && (
-                <div className="flex items-center gap-2 min-w-0">
-                  <HardDrive className="w-4 h-4 text-[#7a00ea] shrink-0" />
-                  <div className="min-w-0">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">File Size</span>
-                    <span className="font-bold text-slate-800 truncate block">{product.fileSizeText}</span>
-                  </div>
-                </div>
-              )}
-              {product.compatibility && (
-                <div className="flex items-center gap-2 min-w-0">
-                  <Sparkles className="w-4 h-4 text-[#7a00ea] shrink-0" />
-                  <div className="min-w-0">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Compatibility</span>
-                    <span className="font-bold text-slate-800 truncate block">{product.compatibility}</span>
-                  </div>
-                </div>
-              )}
-            </div>
           )}
 
           {/* Multi-Version Selector Tabs (Software Multi-Version Mode e.g. 2024–2026) */}

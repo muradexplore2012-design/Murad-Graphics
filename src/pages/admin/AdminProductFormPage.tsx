@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams, Link } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import { 
   createProduct, 
   updateProduct, 
@@ -32,6 +32,13 @@ import {
   deriveCompatibilityFromFormats,
   getProductDisplaySpecs
 } from '../../utils/categorySpecs';
+import {
+  getProductDraftById,
+  saveProductDraft,
+  deleteProductDraft,
+  hasMeaningfulDraftContent,
+  ProductDraftData
+} from '../../utils/productDrafts';
 
 const DEFAULT_FORMATS = [
   'AI',
@@ -49,9 +56,16 @@ const DEFAULT_FORMATS = [
 
 export const AdminProductFormPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
   const isEditing = Boolean(id);
   const navigate = useNavigate();
   const { user } = useAuth();
+  const draftIdParam = searchParams.get('draft');
+  const activeDraftIdRef = useRef<string>(
+    draftIdParam || `draft_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+  );
+  const isSubmittedRef = useRef(false);
+  const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
@@ -118,6 +132,53 @@ export const AdminProductFormPage: React.FC = () => {
 
   useEffect(() => {
     getCategories(false).then(setCategories);
+
+    if (!id && draftIdParam) {
+      const existingDraft = getProductDraftById(draftIdParam);
+      if (existingDraft) {
+        const d = existingDraft.data;
+        activeDraftIdRef.current = existingDraft.draftId;
+        setName(d.name || '');
+        setSlug(d.slug || '');
+        setShortDescription(d.shortDescription || '');
+        setDescription(d.description || '');
+        setCategoryId(d.categoryId || '');
+        setProductType(d.productType || 'template');
+        setIsFree(Boolean(d.isFree));
+        setPrice(Number(d.price || 0));
+        setComparePrice(Number(d.comparePrice || 0));
+        setShowDiscountBadge(Boolean(d.showDiscountBadge));
+        setShowFreeBadge(Boolean(d.showFreeBadge));
+        setThumbnail(d.thumbnail || '');
+        setPreviews(d.previews || []);
+        setPhotos(d.photos || []);
+        setDirectPhotoUrl(d.directPhotoUrl || '');
+        setDeliveryMethod(d.deliveryMethod || 'google_drive');
+        setGoogleDriveUrl(d.googleDriveUrl || '');
+        setHasMultipleVersions(Boolean(d.hasMultipleVersions));
+        setVersions(d.versions || []);
+        setDirectDownloadUrl(d.directDownloadUrl || '');
+        setDirectFileName(d.directFileName || '');
+        setDirectFileSize(Number(d.directFileSize || 0));
+        setZipPassword(d.zipPassword || '');
+        setCustomButtonText(d.customButtonText || '');
+        setDownloadInstructions(d.downloadInstructions || '');
+        setAvailableFormats(d.availableFormats?.length ? d.availableFormats : DEFAULT_FORMATS);
+        setSelectedFormats(d.selectedFormats || []);
+        setFileSizeText(d.fileSizeText || '');
+        setVersion(d.version || '');
+        setCompatibility(d.compatibility || '');
+        setIsCompatibilityManual(Boolean(d.isCompatibilityManual));
+        setBundleContents(d.bundleContents || '');
+        setLicenseTerms(d.licenseTerms || '');
+        setTagsInput(d.tagsInput || '');
+        setIsFeatured(Boolean(d.isFeatured));
+        setIsPinned(Boolean(d.isPinned));
+        setPinnedAt(d.pinnedAt || '');
+        setIsActive(d.isActive !== undefined ? Boolean(d.isActive) : true);
+        setDraftSavedAt(existingDraft.updatedAt);
+      }
+    }
 
     if (id) {
       getProductById(id).then((prod) => {
@@ -342,6 +403,110 @@ export const AdminProductFormPage: React.FC = () => {
     setVersions(prev => prev.filter((_, i) => i !== index));
   };
 
+  useEffect(() => {
+    if (isEditing || isSubmittedRef.current) return;
+
+    const draftData: ProductDraftData = {
+      name,
+      slug,
+      shortDescription,
+      description,
+      categoryId,
+      productType,
+      isFree,
+      price,
+      comparePrice,
+      showDiscountBadge,
+      showFreeBadge,
+      thumbnail,
+      previews,
+      photos,
+      directPhotoUrl,
+      deliveryMethod,
+      googleDriveUrl,
+      hasMultipleVersions,
+      versions,
+      directDownloadUrl,
+      directFileName,
+      directFileSize,
+      zipPassword,
+      customButtonText,
+      downloadInstructions,
+      availableFormats,
+      selectedFormats,
+      fileSizeText,
+      version,
+      compatibility,
+      isCompatibilityManual,
+      bundleContents,
+      licenseTerms,
+      tagsInput,
+      isFeatured,
+      isPinned,
+      pinnedAt,
+      isActive
+    };
+
+    const persistDraft = () => {
+      if (isSubmittedRef.current) return;
+      if (!hasMeaningfulDraftContent(draftData)) return;
+      const now = new Date().toISOString();
+      saveProductDraft({
+        draftId: activeDraftIdRef.current,
+        updatedAt: now,
+        data: draftData
+      });
+      setDraftSavedAt(now);
+    };
+
+    const timer = window.setTimeout(persistDraft, 300);
+    window.addEventListener('beforeunload', persistDraft);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('beforeunload', persistDraft);
+    };
+  }, [
+    isEditing,
+    name,
+    slug,
+    shortDescription,
+    description,
+    categoryId,
+    productType,
+    isFree,
+    price,
+    comparePrice,
+    showDiscountBadge,
+    showFreeBadge,
+    thumbnail,
+    previews,
+    photos,
+    directPhotoUrl,
+    deliveryMethod,
+    googleDriveUrl,
+    hasMultipleVersions,
+    versions,
+    directDownloadUrl,
+    directFileName,
+    directFileSize,
+    zipPassword,
+    customButtonText,
+    downloadInstructions,
+    availableFormats,
+    selectedFormats,
+    fileSizeText,
+    version,
+    compatibility,
+    isCompatibilityManual,
+    bundleContents,
+    licenseTerms,
+    tagsInput,
+    isFeatured,
+    isPinned,
+    pinnedAt,
+    isActive
+  ]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !slug || !categoryId) {
@@ -445,6 +610,8 @@ export const AdminProductFormPage: React.FC = () => {
         });
       } else {
         const newId = await createProduct(productPayload);
+        isSubmittedRef.current = true;
+        deleteProductDraft(activeDraftIdRef.current);
         await recordAuditLog({
           adminUid: user?.uid || '',
           adminEmail: user?.email || '',
@@ -550,6 +717,9 @@ export const AdminProductFormPage: React.FC = () => {
                 <option value="game">🎮 Game / PC & Mobile Game</option>
                 <option value="software">💻 Software / Tool / Application</option>
                 <option value="graphic_resource">🎨 Graphic Resource</option>
+                <option value="poster">🖼️ Poster</option>
+                <option value="calendar">📅 Calendar</option>
+                <option value="banner">🏳️ Banner</option>
                 <option value="template">📄 Template</option>
                 <option value="theme">🌐 Website Theme</option>
                 <option value="font">🔤 Font</option>

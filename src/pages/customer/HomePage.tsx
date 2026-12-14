@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { 
   getProducts, 
+  compareProductsWithPinned,
   getCategories, 
   getBanners,
   getSiteSettings 
@@ -234,10 +235,8 @@ export const HomePage: React.FC = () => {
           });
         }
 
-        // Put newly uploaded products at the top of the homepage
-        const sortedProducts = [...activeProducts].sort(
-          (a, b) => new Date(b.createdAt || b.updatedAt || 0).getTime() - new Date(a.createdAt || a.updatedAt || 0).getTime()
-        );
+        // Put pinned products first, then newly uploaded products at the top of the homepage
+        const sortedProducts = [...activeProducts].sort(compareProductsWithPinned);
 
         setAllProducts(sortedProducts);
         setCategories(cats);
@@ -275,6 +274,14 @@ export const HomePage: React.FC = () => {
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === 'mg_banners_last_updated' || e.key?.startsWith('mg_cache_home_')) {
         loadBannersImmediate(true);
+      }
+      if (e.key === 'mg_cache_home_products' && e.newValue) {
+        try {
+          const updated = JSON.parse(e.newValue) as Product[];
+          if (Array.isArray(updated)) {
+            setAllProducts(updated);
+          }
+        } catch {}
       }
       if (e.key === 'mg_products_last_updated' || e.key === 'mg_cache_home_products') {
         fetchCatalog(true);
@@ -447,13 +454,48 @@ export const HomePage: React.FC = () => {
   const assetSections = useMemo(
     () => [
       {
-        key: 'paid' as const,
-        title: 'Paid Design Resources',
-        iconBoxClass: 'bg-gradient-to-br from-[#7a00ea] to-indigo-600 text-white shadow-sm shadow-purple-500/25',
-        linkClass: 'text-[#7a00ea] hover:text-[#5b00b8]',
-        link: '/shop?type=paid',
-        items: paidDesignAssets,
-        maxItems: 8,
+        key: 'poster' as const,
+        title: 'Poster Design',
+        iconBoxClass: 'bg-gradient-to-br from-pink-500 to-rose-600 text-white shadow-sm shadow-pink-500/25',
+        linkClass: 'text-pink-600 hover:text-pink-700',
+        link: '/shop?search=Poster',
+        items: paidDesignAssets.filter((p) => {
+          if (p.productType === 'poster') return true;
+          if (p.productType === 'calendar' || p.productType === 'banner') return false;
+          const t = `${p.name} ${(p.tags || []).join(' ')}`.toLowerCase();
+          return t.includes('poster') || t.includes('পোস্টার');
+        }),
+        maxItems: 4,
+      },
+      {
+        key: 'calendar' as const,
+        title: 'Calendar Design',
+        iconBoxClass: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-500/25',
+        linkClass: 'text-amber-600 hover:text-amber-700',
+        link: '/shop?search=Calendar',
+        items: paidDesignAssets.filter((p) => {
+          if (p.productType === 'calendar') return true;
+          if (p.productType === 'poster' || p.productType === 'banner') return false;
+          const t = `${p.name} ${(p.tags || []).join(' ')}`.toLowerCase();
+          return t.includes('calendar') || t.includes('ক্যালেন্ডার');
+        }),
+        maxItems: 4,
+      },
+      {
+        key: 'banner' as const,
+        title: 'Banner Design',
+        iconBoxClass: 'bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-sm shadow-cyan-500/25',
+        linkClass: 'text-cyan-600 hover:text-cyan-700',
+        link: '/shop?search=Banner',
+        items: paidDesignAssets.filter((p) => {
+          if (p.productType === 'banner') return true;
+          if (p.productType === 'poster' || p.productType === 'calendar') return false;
+          const t = `${p.name} ${(p.tags || []).join(' ')}`.toLowerCase();
+          const isBanner = t.includes('banner') || t.includes('ব্যানার');
+          const isPoster = t.includes('poster') || t.includes('পোস্টার');
+          return isBanner && !isPoster;
+        }),
+        maxItems: 4,
       },
       {
         key: 'free' as const,
@@ -553,8 +595,7 @@ export const HomePage: React.FC = () => {
             {[
               { label: 'Calendar', query: 'Calendar' },
               { label: 'Poster', query: 'Poster' },
-              { label: 'Brushes', query: 'Brush' },
-              { label: 'PNG Pack', query: 'PNG' },
+              { label: 'Software', query: 'Software' },
             ].map((item) => (
               <Link
                 key={item.label}
@@ -618,26 +659,54 @@ export const HomePage: React.FC = () => {
             >
               <Link
                 to="/shop"
-                className="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50/70 border border-slate-200/90 hover:border-[#7a00ea]/40 text-slate-700 hover:text-[#7a00ea] shadow-2xs transition-all duration-200 active:scale-95"
+                className="shrink-0 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white hover:bg-purple-50/70 border border-slate-200/90 hover:border-[#7a00ea]/40 text-slate-800 hover:text-[#7a00ea] shadow-xs hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 active:scale-95"
               >
-                <span className="w-6 h-6 rounded-lg bg-purple-50 text-[#7a00ea] flex items-center justify-center shrink-0">
-                  <LayoutGrid className="w-3.5 h-3.5" />
+                <span className="w-7 h-7 rounded-xl bg-purple-100/80 text-[#7a00ea] flex items-center justify-center shrink-0">
+                  <LayoutGrid className="w-4 h-4" />
                 </span>
-                <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">All Products</span>
+                <span className="text-xs sm:text-sm font-bold whitespace-nowrap">All Products</span>
               </Link>
 
-              {categories.map((cat) => (
-                <Link
-                  key={cat.id}
-                  to={`/category/${cat.slug}`}
-                  className="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50/70 border border-slate-200/90 hover:border-[#7a00ea]/40 text-slate-700 hover:text-[#7a00ea] shadow-2xs transition-all duration-200 active:scale-95"
-                >
-                  <span className="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-                    <CategoryIcon icon={cat.icon} className="w-3.5 h-3.5" />
-                  </span>
-                  <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">{formatCategoryDisplayName(cat.name)}</span>
-                </Link>
-              ))}
+              {categories.map((cat) => {
+                const lower = `${cat.name} ${cat.slug}`.toLowerCase();
+                const isDesign = lower.includes('design') || lower.includes('desing') || lower.includes('graphic');
+                const isSoftware = lower.includes('softw') || lower.includes('tool') || lower.includes('app');
+                const isPng = lower.includes('png') || lower.includes('pack');
+                const isGame = lower.includes('game');
+
+                const badgeClass = isDesign
+                  ? 'bg-pink-50 text-pink-600'
+                  : isSoftware
+                  ? 'bg-blue-50 text-blue-600'
+                  : isPng
+                  ? 'bg-emerald-50 text-emerald-600'
+                  : isGame
+                  ? 'bg-amber-50 text-amber-600'
+                  : 'bg-slate-100 text-slate-600';
+
+                return (
+                  <Link
+                    key={cat.id}
+                    to={`/category/${cat.slug}`}
+                    className="shrink-0 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white hover:bg-purple-50/60 border border-slate-200/90 hover:border-[#7a00ea]/40 text-slate-800 hover:text-[#7a00ea] shadow-xs hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 active:scale-95"
+                  >
+                    <span className={`w-7 h-7 rounded-xl ${badgeClass} flex items-center justify-center shrink-0`}>
+                      {isDesign ? (
+                        <Palette className="w-4 h-4" />
+                      ) : isSoftware ? (
+                        <Monitor className="w-4 h-4" />
+                      ) : isPng ? (
+                        <Sparkles className="w-4 h-4" />
+                      ) : isGame ? (
+                        <Gamepad2 className="w-4 h-4" />
+                      ) : (
+                        <CategoryIcon icon={cat.icon} className="w-4 h-4" />
+                      )}
+                    </span>
+                    <span className="text-xs sm:text-sm font-bold whitespace-nowrap">{formatCategoryDisplayName(cat.name)}</span>
+                  </Link>
+                );
+              })}
             </div>
 
             {/* Right Scroll Arrow */}
@@ -686,7 +755,7 @@ export const HomePage: React.FC = () => {
                 <div className="flex items-center justify-between gap-3 pb-2 border-b border-slate-100">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 ${section.iconBoxClass}`}>
-                      {section.key === 'paid' ? (
+                      {section.key === 'poster' || section.key === 'calendar' || section.key === 'banner' ? (
                         <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="currentColor" aria-hidden="true">
                           <path d="M5 16L3 7l5.5 4L12 4l3.5 7L21 7l-2 9H5zm0 2h14v2H5v-2z" />
                         </svg>

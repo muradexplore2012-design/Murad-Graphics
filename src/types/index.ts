@@ -1,5 +1,8 @@
 export type ProductType = 
-  | 'graphic_resource' 
+  | 'graphic_resource'
+  | 'poster'
+  | 'calendar'
+  | 'banner'
   | 'template' 
   | 'theme'
   | 'font' 

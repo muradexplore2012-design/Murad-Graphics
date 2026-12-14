@@ -272,7 +272,7 @@ export const compareProductsWithPinned = (a: Product, b: Product): number => {
   if (aPinned && !bPinned) return -1;
   if (!aPinned && bPinned) return 1;
   if (aPinned && bPinned) {
-    const pinDiff = new Date(b.pinnedAt || b.updatedAt || b.createdAt || 0).getTime() - new Date(a.pinnedAt || a.updatedAt || a.createdAt || 0).getTime();
+    const pinDiff = new Date(a.pinnedAt || a.updatedAt || a.createdAt || 0).getTime() - new Date(b.pinnedAt || b.updatedAt || b.createdAt || 0).getTime();
     if (pinDiff !== 0) return pinDiff;
   }
   return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { 
   Phone, 
   Mail, 
@@ -16,6 +16,8 @@ import { getSiteSettings, DEFAULT_SITE_SETTINGS } from '../../services/api';
 import { SiteSettings, FooterFeatureBadge, FooterColumn } from '../../types';
 
 export const Footer: React.FC = () => {
+  const { pathname } = useLocation();
+  const isAboutPage = pathname === '/about';
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
 
   useEffect(() => {
@@ -85,7 +87,7 @@ export const Footer: React.FC = () => {
   return (
     <>
       {/* ================= STANDALONE VALUE PROPOSITION BADGES (Desktop Only, Hidden on Mobile) ================= */}
-      {showBadges && badges.length > 0 && (
+      {showBadges && !isAboutPage && badges.length > 0 && (
         <section className="hidden md:block py-8 md:py-10">
           <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className={`grid ${badges.length <= 2 ? 'grid-cols-2' : badges.length === 3 ? 'grid-cols-3' : 'grid-cols-2 lg:grid-cols-4'} gap-4 lg:gap-6`}>
