@@ -87,7 +87,7 @@ export const Footer: React.FC = () => {
   return (
     <>
       {/* ================= STANDALONE VALUE PROPOSITION BADGES (Desktop Only, Hidden on Mobile) ================= */}
-      {showBadges && !isAboutPage && badges.length > 0 && (
+      {false && showBadges && !isAboutPage && badges.length > 0 && (
         <section className="hidden md:block py-8 md:py-10">
           <div className="max-w-7xl xl:max-w-[1400px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className={`grid ${badges.length <= 2 ? 'grid-cols-2' : badges.length === 3 ? 'grid-cols-3' : 'grid-cols-2 lg:grid-cols-4'} gap-4 lg:gap-6`}>

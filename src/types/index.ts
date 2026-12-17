@@ -1,5 +1,6 @@
 export type ProductType = 
   | 'graphic_resource'
+  | 'image'
   | 'poster'
   | 'calendar'
   | 'banner'
@@ -43,6 +44,7 @@ export interface Product {
   categoryName: string;
   subcategory?: string;
   productType: ProductType;
+  subCategory?: string;
   
   // Pricing
   isFree: boolean;
@@ -78,6 +80,8 @@ export interface Product {
   // Metadata & Status
   tags: string[];
   isFeatured: boolean;
+  isLatestArrival?: boolean;
+  isTrending?: boolean;
   isPinned?: boolean;
   pinnedAt?: string;
   isNewArrival?: boolean;

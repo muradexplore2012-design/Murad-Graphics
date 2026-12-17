@@ -13,7 +13,9 @@ import {
   CheckCircle2, 
   Clock, 
   ArrowUpRight,
-  Layers 
+  Layers,
+  Sparkles,
+  Send
 } from 'lucide-react';
 
 interface CachedDashboardStats {
@@ -123,10 +125,135 @@ export const AdminDashboard: React.FC = () => {
   const isDatabaseCompletelyEmpty = !loading && totalProducts === 0 && totalOrders === 0 && totalCategories === 0;
 
   const displayOrders = orders.length > 0 ? orders.slice(0, 5) : (cachedStats?.recentOrders || []);
+  const [aiQuery, setAiQuery] = useState('');
+  const [aiReply, setAiReply] = useState('');
+  const [aiBusy, setAiBusy] = useState(false);
+
+  const handleAskAi = async (qText?: string) => {
+    const q = (qText ?? aiQuery).trim();
+    if (!q) return;
+    setAiQuery(q);
+    setAiBusy(true);
+    const totalRev = cachedStats?.totalVerifiedRevenue ?? orders.filter(o => o.status === 'verified').reduce((s, o) => s + (Number(o.total) || 0), 0);
+    const pendingCount = cachedStats?.pendingOrdersCount ?? orders.filter(o => o.status === 'pending').length;
+    const freeCount = cachedStats?.freeProducts ?? products.filter(p => p.isFree).length;
+    const paidCount = cachedStats?.paidProducts ?? products.filter(p => !p.isFree).length;
+    const totalProds = cachedStats?.totalProducts ?? products.length;
+
+    const freeOrders = orders.filter(o => (Number(o.total) || 0) === 0).length;
+    const totalDownloads = products.reduce((s, p) => s + (Number(p.downloadCount) || 0), 0);
+
+    const apiKey = (import.meta as any).env?.VITE_GEMINI_API_KEY || localStorage.getItem('pixzen_gemini_api_key') || '';
+    if (apiKey) {
+      try {
+        const controller = new AbortController();
+        const tid = window.setTimeout(() => controller.abort(), 5000);
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            signal: controller.signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: `You are Pixzen BD's Admin AI Assistant. Answer concisely in Bangla using these live store stats:
+- Total Products: ${totalProds} (Free: ${freeCount}, Paid: ${paidCount})
+- Total Orders: ${orders.length} (Pending: ${pendingCount}, Free Downloads/Orders: ${freeOrders}, Total Download Count: ${totalDownloads})
+- Verified Revenue: ৳${totalRev}
+- Categories: ${categories.length}
+Question: ${q}`
+                }]
+              }],
+              generationConfig: {
+                maxOutputTokens: 160,
+                temperature: 0.4,
+              },
+            }),
+          }
+        );
+        window.clearTimeout(tid);
+        const json = await res.json();
+        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (text) {
+          setAiReply(text.trim());
+          setAiBusy(false);
+          return;
+        }
+      } catch {}
+    }
+
+    const lower = q.toLowerCase();
+    if (lower.includes('download') || lower.includes('ডাউনলোড') || lower.includes('koyjon') || lower.includes('কয়জন')) {
+      setAiReply(`এখন পর্যন্ত ফ্রি প্রোডাক্ট ডাউনলোড/অর্ডার হয়েছে ${freeOrders}টি (মোট ডাউনলোড কাউন্ট ${totalDownloads}টি)।`);
+    } else if (lower.includes('সেল') || lower.includes('আয়') || lower.includes('revenue') || lower.includes('sale')) {
+      setAiReply(`এখন পর্যন্ত ভেরিফায়েড মোট আয় ৳${totalRev} (মোট অর্ডার ${orders.length}টি)।`);
+    } else if (lower.includes('পেন্ডিং') || lower.includes('pending')) {
+      setAiReply(`বর্তমানে ${pendingCount}টি অর্ডার পেন্ডিং অবস্থায় আছে।`);
+    } else if (lower.includes('ফ্রি') || lower.includes('free')) {
+      setAiReply(`PixzenBD-তে মোট ${freeCount}টি ফ্রি এবং ${paidCount}টি পেইড প্রোডাক্ট রয়েছে।`);
+    } else {
+      setAiReply(`লাইভ রিপোর্ট: মোট প্রোডাক্ট ${totalProds}টি (ফ্রি ${freeCount}টি, পেইড ${paidCount}টি), মোট অর্ডার ${orders.length}টি (পেন্ডিং ${pendingCount}টি), এবং মোট আয় ৳${totalRev}।`);
+    }
+    setAiBusy(false);
+  };
 
   return (
     <div className="space-y-8">
       
+      {/* AI Admin Assistant Bar */}
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-purple-200/80 shadow-xs space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="w-7 h-7 rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center">
+              <Sparkles className="w-4 h-4" />
+            </span>
+            <div>
+              <h2 className="text-xs font-extrabold text-slate-900">AI অ্যাডমিন অ্যাসিস্ট্যান্ট</h2>
+              <p className="text-[11px] text-slate-500">PixzenBD-এর সেল, অর্ডার বা প্রোডাক্ট সম্পর্কে যেকোনো প্রশ্ন করুন।</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {['মোট সেল কত?', 'পেন্ডিং অর্ডার?', 'ফ্রি প্রোডাক্ট কয়টি?'].map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => handleAskAi(q)}
+                className="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-[#7a00ea] text-[11px] font-bold transition-colors cursor-pointer"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={aiQuery}
+            onChange={(e) => setAiQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleAskAi()}
+            placeholder="যেমন: আজকের মোট সেল কত? বা ফ্রি প্রোডাক্ট কয়টি?"
+            className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#7a00ea] focus:bg-white"
+          />
+          <button
+            type="button"
+            disabled={aiBusy}
+            onClick={() => handleAskAi()}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#7a00ea] hover:bg-purple-700 text-white text-xs font-bold cursor-pointer shrink-0 disabled:opacity-60"
+          >
+            <Send className="w-3.5 h-3.5" />
+            <span>{aiBusy ? 'ভাবছে...' : 'জিজ্ঞাসা করুন'}</span>
+          </button>
+        </div>
+
+        {aiReply && (
+          <div className="p-3 rounded-xl bg-purple-50/70 border border-purple-200/70 text-xs text-slate-800 font-medium leading-relaxed">
+            {aiReply}
+          </div>
+        )}
+      </div>
+
       {/* Dashboard Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

@@ -1,4 +1,48 @@
 import React, { Suspense, useEffect } from 'react';
+
+class RouteErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error) {
+    const msg = error?.message || '';
+    const isChunkError =
+      msg.includes('Failed to fetch dynamically imported module') ||
+      msg.includes('Importing a module script failed') ||
+      msg.includes('Loading chunk');
+    if (isChunkError && !sessionStorage.getItem('pixzen_chunk_reloaded')) {
+      sessionStorage.setItem('pixzen_chunk_reloaded', '1');
+      window.location.reload();
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center space-y-3">
+          <p className="text-sm font-bold text-slate-800">পেজটি লোড হতে সমস্যা হয়েছে</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 rounded-xl bg-[#7a00ea] text-white text-xs font-bold cursor-pointer"
+          >
+            আবার লোড করুন
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
@@ -38,6 +82,7 @@ const FaqPage = React.lazy(() => import('./pages/customer/StaticPages').then(m =
 const AdminLoginPage = React.lazy(() => import('./pages/admin/AdminLoginPage').then(m => ({ default: m.AdminLoginPage })));
 const AccessDeniedPage = React.lazy(() => import('./pages/admin/AccessDeniedPage').then(m => ({ default: m.AccessDeniedPage })));
 const AdminDashboard = React.lazy(() => import('./pages/admin/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
+const AdminAiAssistantPage = React.lazy(() => import('./pages/admin/AdminAiAssistantPage').then(m => ({ default: m.AdminAiAssistantPage })));
 const AdminProductsPage = React.lazy(() => import('./pages/admin/AdminProductsPage').then(m => ({ default: m.AdminProductsPage })));
 const AdminProductFormPage = React.lazy(() => import('./pages/admin/AdminProductFormPage').then(m => ({ default: m.AdminProductFormPage })));
 const AdminCategoriesPage = React.lazy(() => import('./pages/admin/AdminCategoriesPage').then(m => ({ default: m.AdminCategoriesPage })));
@@ -159,7 +204,8 @@ export function App() {
       <AuthProvider>
         <CartProvider>
           <WishlistProvider>
-            <Suspense fallback={<PageLoader />}>
+            <RouteErrorBoundary>
+              <Suspense fallback={<PageLoader />}>
               <Routes>
                 
                 {/* Customer Website Routes */}
@@ -197,6 +243,7 @@ export function App() {
                 {/* Protected Admin Routes */}
                 <Route path="/admin" element={<AdminLayout />}>
                   <Route index element={<AdminDashboard />} />
+                  <Route path="ai-assistant" element={<AdminAiAssistantPage />} />
                   <Route path="products" element={<AdminProductsPage />} />
                   <Route path="products/new" element={<AdminProductFormPage />} />
                   <Route path="products/:id" element={<AdminProductFormPage />} />
@@ -212,7 +259,8 @@ export function App() {
                 </Route>
 
               </Routes>
-            </Suspense>
+              </Suspense>
+            </RouteErrorBoundary>
           </WishlistProvider>
         </CartProvider>
       </AuthProvider>

@@ -20,7 +20,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { TableSkeleton } from '../../components/ui/Skeletons';
 
 export const AccountPage: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, isAdmin } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [entitlements, setEntitlements] = useState<DownloadEntitlement[]>([]);
   const [loading, setLoading] = useState(true);
@@ -263,7 +263,16 @@ export const AccountPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="px-3.5 sm:px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-xs shrink-0"
+            >
+              <ShieldCheck className="w-4 h-4 shrink-0" />
+              <span>Admin Panel</span>
+            </Link>
+          )}
           <Link
             to="/account/downloads"
             className="flex-1 sm:flex-initial px-3.5 sm:px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all shadow-xs"

@@ -454,49 +454,48 @@ export const HomePage: React.FC = () => {
   const assetSections = useMemo(
     () => [
       {
+        key: 'trending' as const,
+        title: 'Trending Now',
+        iconBoxClass: 'bg-gradient-to-br from-[#7a00ea] to-indigo-600 text-white shadow-sm shadow-purple-500/25',
+        linkClass: 'text-[#7a00ea] hover:text-[#5b00b8]',
+        link: '/shop',
+        items: allProducts.filter((p) => p.isTrending),
+        maxItems: 4,
+      },
+      {
         key: 'poster' as const,
-        title: 'Poster Design',
+        title: 'Poster & Banner Design',
         iconBoxClass: 'bg-gradient-to-br from-pink-500 to-rose-600 text-white shadow-sm shadow-pink-500/25',
         linkClass: 'text-pink-600 hover:text-pink-700',
         link: '/shop?search=Poster',
         items: paidDesignAssets.filter((p) => {
-          if (p.productType === 'poster') return true;
-          if (p.productType === 'calendar' || p.productType === 'banner') return false;
+          if (p.subCategory === 'পোস্টার' || p.subCategory === 'ব্যানার' || p.productType === 'poster' || p.productType === 'banner') return true;
+          if (p.subCategory === 'ক্যালেন্ডার' || p.productType === 'calendar') return false;
           const t = `${p.name} ${(p.tags || []).join(' ')}`.toLowerCase();
-          return t.includes('poster') || t.includes('পোস্টার');
+          return t.includes('poster') || t.includes('পোস্টার') || t.includes('banner') || t.includes('ব্যানার');
         }),
-        maxItems: 4,
+        maxItems: 100,
       },
       {
-        key: 'calendar' as const,
-        title: 'Calendar Design',
+        key: 'latest' as const,
+        title: 'Latest Arrivals',
         iconBoxClass: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-500/25',
         linkClass: 'text-amber-600 hover:text-amber-700',
-        link: '/shop?search=Calendar',
-        items: paidDesignAssets.filter((p) => {
-          if (p.productType === 'calendar') return true;
-          if (p.productType === 'poster' || p.productType === 'banner') return false;
-          const t = `${p.name} ${(p.tags || []).join(' ')}`.toLowerCase();
-          return t.includes('calendar') || t.includes('ক্যালেন্ডার');
-        }),
+        link: '/shop',
+        items: allProducts.filter((p) => p.isLatestArrival),
         maxItems: 4,
       },
-      {
-        key: 'banner' as const,
-        title: 'Banner Design',
-        iconBoxClass: 'bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-sm shadow-cyan-500/25',
-        linkClass: 'text-cyan-600 hover:text-cyan-700',
-        link: '/shop?search=Banner',
-        items: paidDesignAssets.filter((p) => {
-          if (p.productType === 'banner') return true;
-          if (p.productType === 'poster' || p.productType === 'calendar') return false;
-          const t = `${p.name} ${(p.tags || []).join(' ')}`.toLowerCase();
-          const isBanner = t.includes('banner') || t.includes('ব্যানার');
-          const isPoster = t.includes('poster') || t.includes('পোস্টার');
-          return isBanner && !isPoster;
-        }),
-        maxItems: 4,
-      },
+      ...['বইয়ের মলাট', 'সার্টিফিকেট', 'আইডি কার্ড', 'দাওয়াত কার্ড', 'লিফলেট', 'লোগো ডিজাইন', 'মগ ডিজাইন', 'প্যাড', 'টাইপোগ্রাফি', 'ভেক্টর ইলিমেন্টস', 'ভিজিটিং কার্ড']
+        .map((sub) => ({
+          key: `sub_${sub}` as any,
+          title: sub,
+          iconBoxClass: 'bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-sm shadow-purple-500/25',
+          linkClass: 'text-[#7a00ea] hover:text-[#5b00b8]',
+          link: `/shop?search=${encodeURIComponent(sub)}`,
+          items: allProducts.filter((p) => p.subCategory === sub),
+          maxItems: 4,
+        }))
+        .filter((s) => s.items.length > 0),
       {
         key: 'free' as const,
         title: 'Free Design Resources',
@@ -749,9 +748,100 @@ export const HomePage: React.FC = () => {
             onActionClick={() => setActiveAssetTab('all')}
           />
         ) : (
-          <div className="space-y-8 sm:space-y-12">
+          <div className="space-y-12 sm:space-y-16 section-glow-divider overflow-hidden">
             {visibleSections.map((section) => (
-              <section key={section.key} className="space-y-3.5 sm:space-y-4">
+              <React.Fragment key={section.key}>
+                {section.key === 'latest' && (
+                  <div className="space-y-4 sm:space-y-5 pt-2">
+                    {/* 3 Feature Cards */}
+                    <div className="grid grid-cols-3 gap-2 sm:gap-5">
+                      <div className="bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs space-y-1.5 sm:space-y-2">
+                        <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                          <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        </div>
+                        <h3 className="text-[11px] sm:text-sm font-bold text-slate-900 leading-tight">তাৎক্ষণিক ডাউনলোড</h3>
+                        <p className="text-[10px] sm:text-xs text-slate-500 leading-snug sm:leading-relaxed">
+                          কোনো অ্যাড বা অপেক্ষা ছাড়াই সরাসরি হাই-স্পিড প্রিমিয়াম ফাইল ডাউনলোড।
+                        </p>
+                      </div>
+
+                      <div className="bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs space-y-1.5 sm:space-y-2">
+                        <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-purple-50 text-[#7a00ea] flex items-center justify-center">
+                          <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        </div>
+                        <h3 className="text-[11px] sm:text-sm font-bold text-slate-900 leading-tight">ডেইলি ও স্ট্যাটিক লিমিট</h3>
+                        <p className="text-[10px] sm:text-xs text-slate-500 leading-snug sm:leading-relaxed">
+                          প্রয়োজন অনুযায়ী ফ্রি ও প্রিমিয়াম ফাইল ডাউনলোড এবং আনলিমিটেড অ্যাক্সেস সুবিধা।
+                        </p>
+                      </div>
+
+                      <div className="bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs space-y-1.5 sm:space-y-2">
+                        <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                          <Palette className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        </div>
+                        <h3 className="text-[11px] sm:text-sm font-bold text-slate-900 leading-tight">প্রতিদিন নতুন রিসোর্স</h3>
+                        <p className="text-[10px] sm:text-xs text-slate-500 leading-snug sm:leading-relaxed">
+                          প্রতিদিন যুক্ত হওয়া নতুন প্রিমিয়াম টেমপ্লেট, ফন্ট ও গ্রাফিক্স অ্যাসেট।
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* 100% Secure bKash & Nagad Payment Card */}
+                    <div className="bg-white rounded-3xl border border-emerald-200/80 shadow-xs p-5 sm:p-7">
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                        <div className="lg:col-span-8 space-y-3">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">
+                            পেমেন্ট করলেই ডাউনলোড আনলক
+                          </span>
+                          <h3 className="text-base sm:text-xl font-extrabold text-slate-900">
+                            bKash ও Nagad-এর মাধ্যমে ১০০% নিরাপদ ও ভেরিফাইড পেমেন্ট
+                          </h3>
+                          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            আমাদের পেমেন্ট সিস্টেম সম্পূর্ণ নিরাপদ ও ভেরিফাইড। পেমেন্ট সম্পন্ন হওয়ার সাথে সাথেই আপনার প্রিমিয়াম ফাইল ডাউনলোড আনলক হয়ে যাবে।
+                          </p>
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            <span className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200/70 text-[11px] font-semibold text-emerald-700">
+                              ✓ ২৫৬-বিট SSL এনক্রিপ্টেড
+                            </span>
+                            <span className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200/70 text-[11px] font-semibold text-emerald-700">
+                              ✓ পিন ও ওটিপি ১০০% নিরাপদ
+                            </span>
+                            <span className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200/70 text-[11px] font-semibold text-amber-700">
+                              ⚡ তাৎক্ষণিক অ্যাক্টিভেশন
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="lg:col-span-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 p-4 space-y-3">
+                          <div className="text-xs font-bold text-slate-700">সাপোর্টেড পেমেন্ট মাধ্যমসমূহ</div>
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <div className="flex items-center justify-center py-2 px-3 rounded-xl bg-white border border-pink-200 shadow-2xs">
+                              <img
+                                src="/images/bkash-logo.svg"
+                                alt="bKash"
+                                className="h-7 sm:h-8 w-auto object-contain"
+                                loading="lazy"
+                              />
+                            </div>
+                            <div className="flex items-center justify-center py-2 px-3 rounded-xl bg-white border border-orange-200 shadow-2xs">
+                              <img
+                                src="/images/nagad-logo.svg"
+                                alt="Nagad"
+                                className="h-7 sm:h-8 w-auto object-contain"
+                                loading="lazy"
+                              />
+                            </div>
+                          </div>
+                          <div className="text-[11px] text-slate-500 text-center">
+                            মোবাইল ব্যাংকিং ও ওয়ালেট সাপোর্টেড
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+              <section className="space-y-3.5 sm:space-y-4">
                 <div className="flex items-center justify-between gap-3 pb-2 border-b border-slate-100">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 ${section.iconBoxClass}`}>
@@ -793,6 +883,7 @@ export const HomePage: React.FC = () => {
                   ))}
                 </div>
               </section>
+              </React.Fragment>
             ))}
           </div>
         )}
